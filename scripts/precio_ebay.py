@@ -83,7 +83,7 @@ def estimate(token, title, platform):
 
 
 def main():
-    rows = db("GET", "/rest/v1/games?select=id,title,platform,est_at&sealed=eq.true&limit=10000") or []
+    rows = db("GET", "/rest/v1/games?select=id,kind,title,platform,est_at&sealed=eq.true&limit=10000") or []
     if ONLY_NEW:
         old = datetime.now(timezone.utc) - timedelta(hours=20)
         rows = [g for g in rows if not g.get("est_at") or datetime.fromisoformat(g["est_at"].replace("Z", "+00:00")) < old]
@@ -94,7 +94,8 @@ def main():
     ok = 0
     for g in rows:
         try:
-            price, n = estimate(token, g["title"], g.get("platform") or "")
+            # A console's name already says the console
+            price, n = estimate(token, g["title"], "" if g.get("kind") == "console" else g.get("platform") or "")
         except urllib.error.HTTPError as e:
             print(f"eBay respondió {e.code} con «{g['title']}»: {e.read()[:200]!r}")
             continue

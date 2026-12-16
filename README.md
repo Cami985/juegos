@@ -12,3 +12,4 @@ Inventario personal de juegos de consola. Privado: cada cuenta solo ve sus propi
 Secretos del repositorio (Settings → Secrets and variables → Actions):
 - `SUPABASE_SECRET_KEY`: la Secret key del proyecto de Supabase (la misma que en la web de cartas).
 - `EBAY_CLIENT_ID` y `EBAY_CLIENT_SECRET`: App ID y Cert ID del keyset de producción de developer.ebay.com.
+- **Consolas:** al añadir se elige «Juego» o «Consola». Las consolas tienen su pestaña «Consolas» (también salen en «Todo», y en «Sellados» si están precintadas). Al escribirla (ps5 slim, switch oled…) se busca en Wikipedia: nombre correcto, modelo y foto (si el artículo solo tiene logo, la foto principal de Wikidata). Columna `kind` de `games`: `supabase/consolas.sql`.

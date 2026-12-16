@@ -172,6 +172,12 @@ td .shops .menu{left:auto;right:0}
 .shops .menu a span{font:500 15px var(--mono);white-space:nowrap}.shops .menu a small{display:block;font:400 12px Inter,sans-serif;color:var(--mute)}.shops .menu .na{padding:8px 10px 4px;color:var(--mute);font-size:12px}
 .est{font:500 12px var(--mono);color:var(--mute);margin-top:2px;white-space:nowrap}.est b{color:var(--ink);font-weight:500}
 
+/* Consoles: whole photo on a dark card (console photos are wide), and the type switch of the form */
+.tile .pic.con img{object-fit:contain;padding:28px 10px 10px;background:radial-gradient(circle at 50% 60%,#26262d,#101013)}
+.th.con{object-fit:contain;background:#1a1a1f}
+.f .kind{justify-self:start}.f .kind button{border:0;background:transparent;color:var(--mute);min-height:36px}.f .kind button[aria-pressed=true]{background:#f2f2f4;color:#09090b;font-weight:600}
+.fan .fc.con img,#cPrev.con img{object-fit:contain;background:#1a1a1f}
+
 /* Toast + back to top */
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;width:min(460px,calc(100vw - 32px));display:flex;gap:10px;align-items:center;transform:translate(-50%,12px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s .25s;padding:12px 12px 12px 18px;border-radius:18px;color:#f2f2f4;font-size:15px;background:rgb(28 28 34/.72);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgb(255 255 255/.14);box-shadow:0 18px 50px rgb(0 0 0/.55)}
 #toast.on{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto;transition:transform .25s,opacity .25s}
@@ -228,10 +234,10 @@ body:has(#toast.on) #toTop{transform:translateY(-76px)}
 <main class="band"><div class="in">
   <h2 id="listH">Mis juegos</h2>
   <div class="seg tabs" id="tabSeg" role="group" aria-label="Agrupar">
-    <button type="button" data-t="all">Todo</button><button type="button" data-t="sealed">Sellados<span class="n" id="nSealed"></span></button>
+    <button type="button" data-t="all">Todo</button><button type="button" data-t="games">Juegos</button><button type="button" data-t="consoles">Consolas<span class="n" id="nCons"></span></button><button type="button" data-t="sealed">Sellados<span class="n" id="nSealed"></span></button>
   </div>
   <div class="tools">
-    <input id="q" type="search" placeholder="Buscar por título, consola o género" aria-label="Buscar">
+    <input id="q" type="search" placeholder="Buscar por nombre, consola o género" aria-label="Buscar">
     <div class="seg" id="viewSeg" role="group" aria-label="Vista"><button type="button" data-v="grid" aria-label="Vista de portadas" title="Portadas"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></g></svg></button><button type="button" data-v="list" aria-label="Vista de lista" title="Lista"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><rect x="2" y="3" width="3" height="3" rx="1"/><rect x="7" y="3.5" width="11" height="2" rx="1"/><rect x="2" y="8.5" width="3" height="3" rx="1"/><rect x="7" y="9" width="11" height="2" rx="1"/><rect x="2" y="14" width="3" height="3" rx="1"/><rect x="7" y="14.5" width="11" height="2" rx="1"/></g></svg></button></div>
     <select id="sort" aria-label="Ordenar"><option value="az">Nombre A–Z</option><option value="za">Nombre Z–A</option><option value="plat">Por consola</option><option value="genre">Por género</option><option value="new">Añadidos recientemente</option><option value="old">Añadidos primero</option><option value="price">Precio: mayor a menor</option></select>
     <button type="button" id="foldBtn">Plegar todo</button>
@@ -243,16 +249,17 @@ body:has(#toast.on) #toTop{transform:translateY(-76px)}
 
 <dialog id="dlg"><form class="f" id="form" novalidate>
   <h2 id="dlgT" tabindex="-1" autofocus>Añadir juego</h2>
-  <label class="w">Título<div class="crow"><input id="fTitle" required maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escríbelo como quieras: fc27 switch 2, zelda tears…"><button type="button" id="findBtn" title="Buscar el juego y rellenar sus datos">Buscar</button></div></label>
+  <div class="seg kind w" id="kindSeg" role="group" aria-label="Qué añades"><button type="button" data-k="game">Juego</button><button type="button" data-k="console">Consola</button></div>
+  <label class="w"><span id="tLbl">Título</span><div class="crow"><input id="fTitle" required maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escríbelo como quieras: fc27 switch 2, zelda tears…"><button type="button" id="findBtn" title="Buscarlo y rellenar sus datos">Buscar</button></div></label>
   <div class="w" id="mBox" hidden><p class="hint" id="mHint" aria-live="polite"></p><div class="mlist" id="mList"></div></div>
-  <label>Consola<input id="fPlat" list="platList" autocomplete="off" placeholder="Elige o escribe"></label>
-  <label>Género<input id="fGenre" list="genreList" autocomplete="off" placeholder="Elige o escribe"></label>
+  <label><span id="pLbl">Consola</span><input id="fPlat" list="platList" autocomplete="off" placeholder="Elige o escribe"></label>
+  <label id="gL">Género<input id="fGenre" list="genreList" autocomplete="off" placeholder="Elige o escribe"></label>
   <label class="chk w"><input type="checkbox" id="fSealed"><span>Sellado <small>(aparece también en «Sellados», con su precio)</small></span></label>
   <label id="priceL" hidden>Precio (€)<input id="fPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
   <div class="coverrow">
     <div id="cPrev">Sin portada</div>
     <div style="display:grid;gap:6px">
-      <label>Portada (enlace a una imagen)<input id="fCover" type="url" autocomplete="off" placeholder="Se rellena sola al elegir el juego"></label>
+      <label>Portada (enlace a una imagen)<input id="fCover" type="url" autocomplete="off" placeholder="Se rellena sola al elegirlo de la lista"></label>
       <p class="hint" id="cHint"></p>
     </div>
   </div>
@@ -277,8 +284,10 @@ const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
 const coll=new Intl.Collator('es',{sensitivity:'base',numeric:true});
 const PLATS=['PlayStation 5','PlayStation 4','PlayStation 3','PlayStation 2','PlayStation','PSP','PS Vita','Nintendo Switch 2','Nintendo Switch','Wii U','Wii','GameCube','Nintendo 64','Super Nintendo','NES','Game Boy','Game Boy Color','Game Boy Advance','Nintendo DS','Nintendo 3DS','Xbox Series X|S','Xbox One','Xbox 360','Xbox','Mega Drive','Master System','Saturn','Dreamcast','Game Gear','PC'];
 const GENRES=['Acción','Aventura','Acción-aventura','Rol (RPG)','Plataformas','Shooter','Lucha','Deportes','Carreras','Estrategia','Puzle','Simulación','Terror','Sigilo','Mundo abierto','Party','Musical','Arcade','Metroidvania','Roguelike','Visual novel','Recopilatorio'];
-let USER=null,GAMES=[],TAB=localStorage.jTab||'all',VIEW=localStorage.jView||'grid',SORT=localStorage.jSort||'az',_m=(TAB==='plat'||TAB==='genre')&&(SORT=TAB,TAB='all',localStorage.jTab='all',localStorage.jSort=SORT),Q='',EDIT=null,undo=null;
+let USER=null,GAMES=[],KIND='game',TAB=localStorage.jTab||'all',VIEW=localStorage.jView||'grid',SORT=localStorage.jSort||'az',_m=(TAB==='plat'||TAB==='genre')&&(SORT=TAB,TAB='all',localStorage.jTab='all',localStorage.jSort=SORT),Q='',EDIT=null,undo=null;
 const closed=new Set();
+const isCon=g=>g.kind==='console';
+if(!['all','games','consoles','sealed'].includes(TAB))TAB='all';
 
 /* ---------- Sign in ---------- */
 async function start(){
@@ -308,42 +317,50 @@ async function load(){
   if(error){$('status').textContent='No se pudo cargar';$('listWrap').innerHTML=`<div class="state">${/games|relation|schema cache/i.test(error.message)?'Falta crear la tabla de juegos en Supabase (supabase/juegos.sql).':'No se pudo cargar: '+esc(error.message)}</div>`;return}
   GAMES=data||[];render()}
 const normPlat=p=>(p&&typeof findPlat==='function'&&findPlat(p))||p||'';
-const groupKey=g=>SORT==='genre'?(g.genre||'Sin género'):(normPlat(g.platform)||'Sin consola');
+const groupKey=g=>SORT==='genre'?(isCon(g)?'Consolas':g.genre||'Sin género'):(normPlat(g.platform)||'Sin consola');
 const sumPrice=a=>a.reduce((s,g)=>s+(+g.price||0),0);
 
 /* ---------- Render ---------- */
 function render(){
   for(const b of $('tabSeg').children)b.setAttribute('aria-pressed',b.dataset.t===TAB);
   for(const b of $('viewSeg').children)b.setAttribute('aria-pressed',b.dataset.v===VIEW);
-  $('sort').querySelector('[value=price]').hidden=TAB!=='sealed';if(SORT==='price'&&TAB!=='sealed')SORT='az';$('sort').value=SORT;
-  const sealed=GAMES.filter(g=>g.sealed),uniq=a=>new Set(a.filter(Boolean)).size;
-  $('nSealed').textContent=sealed.length||'';
+  $('sort').querySelector('[value=price]').hidden=TAB!=='sealed';if(SORT==='price'&&TAB!=='sealed')SORT='az';
+  $('sort').querySelector('[value=genre]').hidden=TAB==='consoles';const sv=TAB==='consoles'&&SORT==='genre'?'az':SORT;$('sort').value=sv;
+  const sealed=GAMES.filter(g=>g.sealed),uniq=a=>new Set(a.filter(Boolean)).size,games=GAMES.filter(g=>!isCon(g)),cons=GAMES.filter(isCon);
+  $('nSealed').textContent=sealed.length||'';$('nCons').textContent=cons.length||'';
+  $('addBtn').textContent=TAB==='consoles'?'+ Añadir consola':TAB==='games'?'+ Añadir juego':'+ Añadir';
   // Datalists: defaults + what you already use
   $('platList').innerHTML=[...new Set([...GAMES.map(g=>g.platform).filter(Boolean),...PLATS])].map(p=>`<option value="${esc(p)}">`).join('');
-  $('genreList').innerHTML=[...new Set([...GAMES.map(g=>g.genre).filter(Boolean),...GENRES])].map(p=>`<option value="${esc(p)}">`).join('');
+  $('genreList').innerHTML=[...new Set([...games.map(g=>g.genre).filter(Boolean),...GENRES])].map(p=>`<option value="${esc(p)}">`).join('');
   // Hero panel: prices only in the Sellados tab
   const kp=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   if(TAB==='sealed'){
     const priced=sealed.filter(g=>g.price!=null);
     $('mLbl').textContent='Valor de los sellados';$('total').textContent=eur.format(sumPrice(sealed));
     $('kpis').innerHTML=kp(sealed.length,'sellados')+kp(uniq(sealed.map(g=>normPlat(g.platform))),'consolas')+kp(sealed.length-priced.length,'sin precio')}
-  else{$('mLbl').textContent='Juegos en la colección';$('total').textContent=GAMES.length;
-    $('kpis').innerHTML=kp(uniq(GAMES.map(g=>normPlat(g.platform))),'consolas')+kp(uniq(GAMES.map(g=>g.genre)),'géneros')+kp(sealed.length,'sellados')}
-  $('status').textContent=GAMES.length?`${GAMES.length} ${GAMES.length===1?'juego':'juegos'} · ${sealed.length} ${sealed.length===1?'sellado':'sellados'}`:'Todavía no hay juegos';
+  else if(TAB==='consoles'){$('mLbl').textContent='Consolas en la colección';$('total').textContent=cons.length;
+    $('kpis').innerHTML=kp(uniq(cons.map(g=>normPlat(g.platform))),'modelos')+kp(cons.filter(g=>g.sealed).length,'selladas')+kp(games.length,'juegos')}
+  else if(TAB==='games'){$('mLbl').textContent='Juegos en la colección';$('total').textContent=games.length;
+    $('kpis').innerHTML=kp(uniq(games.map(g=>normPlat(g.platform))),'consolas')+kp(uniq(games.map(g=>g.genre)),'géneros')+kp(games.filter(g=>g.sealed).length,'sellados')}
+  else{$('mLbl').textContent='En la colección';$('total').textContent=GAMES.length;
+    $('kpis').innerHTML=kp(games.length,'juegos')+kp(cons.length,'consolas')+kp(sealed.length,'sellados')}
+  const n=(x,a,b)=>`${x} ${x===1?a:b}`;
+  $('status').textContent=GAMES.length?[n(games.length,'juego','juegos'),cons.length?n(cons.length,'consola','consolas'):'',n(sealed.length,'sellado','sellados')].filter(Boolean).join(' · '):'Todavía no hay nada';
   renderFan(sealed);
-  $('listH').textContent=TAB==='sealed'?'Sellados':'Mis juegos';
+  $('listH').textContent={sealed:'Sellados',consoles:'Mis consolas',games:'Mis juegos'}[TAB]||'Mi colección';
   // List
   const q=Q.trim().toLowerCase();
-  let rows=TAB==='sealed'?sealed:GAMES;
-  if(q)rows=rows.filter(g=>[g.title,g.platform,g.genre,g.notes].join(' ').toLowerCase().includes(q));
+  let rows=TAB==='sealed'?sealed:TAB==='games'?games:TAB==='consoles'?cons:GAMES;
+  const SORT0=SORT;SORT=sv;
+  if(q)rows=rows.filter(g=>[g.title,g.platform,g.genre,g.notes,isCon(g)?'consola':''].join(' ').toLowerCase().includes(q));
   const sl=$('sumLine');
   if(TAB==='sealed'&&rows.length){sl.hidden=false;sl.innerHTML=`<span><b>${eur.format(sumPrice(rows))}</b></span><span>${rows.length} ${rows.length===1?'juego sellado':'juegos sellados'}${q?' (filtrados)':''}</span>`}else sl.hidden=true;
-  if(!rows.length){$('listWrap').innerHTML=`<div class="state">${q?'Ningún juego coincide con la búsqueda.':TAB==='sealed'?'Aún no hay juegos sellados. Marca «Sellado» al añadir o editar un juego.':'Aún no hay juegos. Pulsa «+ Añadir juego».'}</div>`;return}
+  if(!rows.length){SORT=SORT0;$('listWrap').innerHTML=`<div class="state">${q?'Nada coincide con la búsqueda.':TAB==='sealed'?'Aún no hay nada sellado. Marca «Sellado» al añadir o editar un juego o una consola.':TAB==='consoles'?'Aún no hay consolas. Pulsa «+ Añadir consola».':'Aún no hay juegos. Pulsa «+ Añadir».'}</div>`;return}
   const pr=g=>g.price==null?-1:+g.price;
   const by={az:(x,y)=>coll.compare(x.title,y.title),za:(x,y)=>coll.compare(y.title,x.title),new:(x,y)=>y.created_at.localeCompare(x.created_at),old:(x,y)=>x.created_at.localeCompare(y.created_at),price:(x,y)=>pr(y)-pr(x)||coll.compare(x.title,y.title)}[SORT]||((x,y)=>coll.compare(x.title,y.title));
   const grouped=SORT==='plat'||SORT==='genre';$('foldBtn').hidden=!grouped;
   // Alphabetical, by date or by price: one list, no categories
-  if(!grouped){const a=[...rows].sort(by);$('listWrap').innerHTML=`<div class="flat">${VIEW==='grid'?grid(a):table(a)}</div>`;return}
+  if(!grouped){const a=[...rows].sort(by);$('listWrap').innerHTML=`<div class="flat">${VIEW==='grid'?grid(a):table(a)}</div>`;SORT=SORT0;return}
   const groups=new Map();
   for(const g of rows){const k=groupKey(g);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g)}
   // Groups: alphabetical with A–Z / Z–A, otherwise the biggest first ("Sin consola" always last)
@@ -355,8 +372,9 @@ function render(){
     const id=SORT+'|'+k,open=q||!closed.has(id);
     return `<details class="grp" id="grp${i}" data-k="${esc(id)}"${open?' open':''}><summary><span class="gn">${esc(k)}<span class="gc">${a.length}</span></span>${TAB==='sealed'?`<span class="gv">${eur.format(sumPrice(a))}</span>`:''}</summary><div class="gb">${VIEW==='grid'?grid(a):table(a)}</div></details>`}).join('');
   $('foldBtn').textContent=keys.every(k=>closed.has(SORT+'|'+k))?'Desplegar todo':'Plegar todo';
+  SORT=SORT0;
 }
-const metaOf=g=>SORT==='plat'?g.genre:SORT==='genre'?normPlat(g.platform):[normPlat(g.platform),g.genre].filter(Boolean).join(' · ');
+const metaOf=g=>isCon(g)?['Consola',SORT!=='plat'&&normPlat(g.platform)!==g.title?normPlat(g.platform):''].filter(Boolean).join(' · '):SORT==='plat'?g.genre:SORT==='genre'?normPlat(g.platform):[normPlat(g.platform),g.genre].filter(Boolean).join(' · ');
 const pencil='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
 const trash='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const acts=g=>`<button type="button" class="lnk ico" data-e="${g.id}" aria-label="Editar ${esc(g.title)}" title="Editar">${pencil}</button><button type="button" class="lnk ico del" data-d="${g.id}" aria-label="Quitar ${esc(g.title)}" title="Quitar">${trash}</button>`;
@@ -373,20 +391,20 @@ const bandTop=p=>{p=normPlat(p);return p?`border-top:4px solid ${(CBAND[p]||['#2
 // Where to check the price of a sealed game, and the estimate the daily job takes from eBay España (new, buy-it-now listings)
 const cart='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 10.2a1.5 1.5 0 0 0 1.5 1.1h7.9a1.5 1.5 0 0 0 1.5-1.1L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>';
 const estTxt=g=>g.est_price!=null?eur.format(g.est_price):'';
-function shops(g){const q=[g.title,normPlat(g.platform)].filter(Boolean).join(' '),u=encodeURIComponent;
+function shops(g){const q=isCon(g)?g.title:[g.title,normPlat(g.platform)].filter(Boolean).join(' '),u=encodeURIComponent;
   const L=[['PriceCharting','https://www.pricecharting.com/search-products?type=prices&q='+u(q+' PAL'),'','Precio «nuevo» = sellado · en dólares'],
     ['eBay España','https://www.ebay.es/sch/i.html?_nkw='+u(q)+'&LH_ItemCondition=1000&LH_Sold=1&LH_Complete=1',estTxt(g),g.est_price!=null?`Estimado: ${g.est_n||'?'} anuncios nuevos`:'Vendidos, nuevos'],
     ['Wallapop','https://es.wallapop.com/app/search?keywords='+u(q),'','Segunda mano en España']];
   return `<details class="shops"><summary title="Dónde ver su precio" aria-label="Dónde ver su precio">${cart}</summary><div class="menu">${L.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener"><div>${esc(x[0])}<small>${esc(x[3])}</small></div><span>${esc(x[2])}</span></a>`).join('')}${g.est_at?`<div class="na">Estimado actualizado el ${new Date(g.est_at).toLocaleDateString('es-ES')}</div>`:''}</div></details>`}
 const estLine=g=>g.est_price!=null?`<div class="est">≈ <b>${eur.format(g.est_price)}</b> · eBay</div>`:'';
-function grid(a){return `<div class="grid">${a.map(g=>`<div class="tile"><button type="button" class="pic${g.platform?' hb':''}" data-z="${g.id}" aria-label="Ver ${esc(g.title)} en grande">${band(g.platform)}${cover(g)}${TAB!=='sealed'&&g.sealed?'<span class="seal">Sellado</span>':''}${TAB==='sealed'?(g.price!=null?`<span class="badge">${eur.format(g.price)}</span>`:'<span class="badge none">Sin precio</span>'):''}</button><div class="tn" title="${esc(g.title)}">${esc(g.title)}</div><div class="meta">${esc(metaOf(g)||'—')}</div>${TAB==='sealed'?estLine(g):''}<div class="acts">${TAB==='sealed'?shops(g):''}${acts(g)}</div></div>`).join('')}</div>`}
-function table(a){const s=TAB==='sealed';return `<table class="stack"><thead><tr><th></th><th>Título</th><th>${SORT==='plat'?'Género':SORT==='genre'?'Consola':'Consola · Género'}</th>${s?'<th class="r">Precio</th>':''}<th></th></tr></thead><tbody>${a.map(g=>`<tr><td><button type="button" class="thb" data-z="${g.id}" aria-label="Ver ${esc(g.title)} en grande">${g.cover?`<img class="th" src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="${bandTop(g.platform)}">`:`<span class="th" style="display:block;${bandTop(g.platform)}"></span>`}</button></td><td><span class="cn">${esc(g.title)}</span>${!s&&g.sealed?'<span class="pill">Sellado</span>':''}${g.notes?`<div class="meta" style="white-space:normal">${esc(g.notes)}</div>`:''}</td><td class="meta">${esc(metaOf(g)||'—')}</td>${s?`<td class="r price">${g.price!=null?eur.format(g.price):'<span class="meta">Sin precio</span>'}${estLine(g)}</td>`:''}<td class="acts">${s?shops(g):''}${acts(g)}</td></tr>`).join('')}</tbody></table>`}
+function grid(a){return `<div class="grid">${a.map(g=>`<div class="tile"><button type="button" class="pic${g.platform?' hb':''}${isCon(g)?' con':''}" data-z="${g.id}" aria-label="Ver ${esc(g.title)} en grande">${band(g.platform)}${cover(g)}${TAB!=='sealed'&&g.sealed?'<span class="seal">Sellado</span>':''}${TAB==='sealed'?(g.price!=null?`<span class="badge">${eur.format(g.price)}</span>`:'<span class="badge none">Sin precio</span>'):''}</button><div class="tn" title="${esc(g.title)}">${esc(g.title)}</div><div class="meta">${esc(metaOf(g)||'—')}</div>${TAB==='sealed'?estLine(g):''}<div class="acts">${TAB==='sealed'?shops(g):''}${acts(g)}</div></div>`).join('')}</div>`}
+function table(a){const s=TAB==='sealed';return `<table class="stack"><thead><tr><th></th><th>Título</th><th>${SORT==='plat'?'Género':SORT==='genre'?'Consola':'Consola · Género'}</th>${s?'<th class="r">Precio</th>':''}<th></th></tr></thead><tbody>${a.map(g=>`<tr><td><button type="button" class="thb" data-z="${g.id}" aria-label="Ver ${esc(g.title)} en grande">${g.cover?`<img class="th${isCon(g)?' con':''}" src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="${bandTop(g.platform)}">`:`<span class="th" style="display:block;${bandTop(g.platform)}"></span>`}</button></td><td><span class="cn">${esc(g.title)}</span>${!s&&g.sealed?'<span class="pill">Sellado</span>':''}${g.notes?`<div class="meta" style="white-space:normal">${esc(g.notes)}</div>`:''}</td><td class="meta">${esc(metaOf(g)||'—')}</td>${s?`<td class="r price">${g.price!=null?eur.format(g.price):'<span class="meta">Sin precio</span>'}${estLine(g)}</td>`:''}<td class="acts">${s?shops(g):''}${acts(g)}</td></tr>`).join('')}</tbody></table>`}
 function renderFan(sealed){
   // Sellados: the three most valuable. Otherwise: the three most recently added with a cover.
-  const pick=TAB==='sealed'?[...sealed].sort((a,b)=>(+b.price||0)-(+a.price||0)).slice(0,3):[...GAMES].filter(g=>g.cover).sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,3);
-  if(!pick.length){$('fan').innerHTML=`<div class="empty">${TAB==='sealed'?'Aquí saldrán tus sellados más valiosos.':'Aquí saldrán las portadas de tus últimos juegos.'}</div>`;return}
+  const pick=TAB==='sealed'?[...sealed].sort((a,b)=>(+b.price||0)-(+a.price||0)).slice(0,3):[...(TAB==='consoles'?GAMES.filter(isCon):TAB==='games'?GAMES.filter(g=>!isCon(g)):GAMES)].filter(g=>g.cover).sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,3);
+  if(!pick.length){$('fan').innerHTML=`<div class="empty">${TAB==='sealed'?'Aquí saldrán tus sellados más valiosos.':TAB==='consoles'?'Aquí saldrán tus consolas.':'Aquí saldrán las portadas de lo último que añadas.'}</div>`;return}
   const pos=pick.length===1?['c']:pick.length===2?['l','r']:['c','l','r'];
-  $('fan').innerHTML=pick.map((g,i)=>`<div class="fc ${pos[i]}${g.platform?' hb':''}" data-z="${g.id}" role="button" tabindex="0" aria-label="Ver ${esc(g.title)} en grande">${band(g.platform)}${g.cover?`<img src="${esc(g.cover)}" alt="${esc(g.title)}" referrerpolicy="no-referrer">`:`<span class="ph">${esc(g.title)}</span>`}${TAB==='sealed'&&g.price!=null?`<span class="badge">${eur.format(g.price)}</span>`:''}</div>`).join('');
+  $('fan').innerHTML=pick.map((g,i)=>`<div class="fc ${pos[i]}${g.platform?' hb':''}${isCon(g)?' con':''}" data-z="${g.id}" role="button" tabindex="0" aria-label="Ver ${esc(g.title)} en grande">${band(g.platform)}${g.cover?`<img src="${esc(g.cover)}" alt="${esc(g.title)}" referrerpolicy="no-referrer">`:`<span class="ph">${esc(g.title)}</span>`}${TAB==='sealed'&&g.price!=null?`<span class="badge">${eur.format(g.price)}</span>`:''}</div>`).join('');
 }
 
 /* ---------- Events ---------- */
@@ -404,9 +422,9 @@ $('fan').onclick=e=>{const z=e.target.closest('[data-z]');if(z)openView(GAMES.fi
 $('fan').onkeydown=e=>{const z=e.target.closest('[data-z]');if(z&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openView(GAMES.find(g=>g.id===z.dataset.z))}};
 // Viewer: the price only where prices live (Sellados)
 function openView(g){if(!g)return;const img=$('vImg');
-  $('vBand').innerHTML=band(g.platform);img.hidden=!g.cover;$('vPh').hidden=!!g.cover;$('vPh').textContent=g.title;
+  $('vBand').innerHTML=band(g.platform);$('vImg').style.objectFit=isCon(g)?'contain':'';img.hidden=!g.cover;$('vPh').hidden=!!g.cover;$('vPh').textContent=g.title;
   if(g.cover){img.src=g.cover;img.alt=g.title;img.onerror=()=>{img.hidden=true;$('vPh').hidden=false}}
-  $('vName').textContent=g.title;$('vSet').textContent=[normPlat(g.platform),g.genre,g.sealed?'Sellado':''].filter(Boolean).join(' · ');
+  $('vName').textContent=g.title;$('vSet').textContent=[isCon(g)?'Consola':'',normPlat(g.platform)!==g.title?normPlat(g.platform):'',g.genre,g.sealed?'Sellado':''].filter(Boolean).join(' · ');
   $('vPrice').textContent=TAB==='sealed'&&g.sealed?(g.price!=null?eur.format(g.price):'Sin precio'):'';$('vNotes').textContent=[TAB==='sealed'&&g.est_price!=null?`Estimado en eBay: ≈ ${eur.format(g.est_price)}`:'',g.notes||''].filter(Boolean).join(' · ');
   $('viewDlg').showModal()}
 $('viewDlg').addEventListener('click',()=>$('viewDlg').close());
@@ -416,8 +434,14 @@ $('addBtn').onclick=()=>openDlg(null);
 /* ---------- Add / edit ---------- */
 // AUTO marks the fields that the game lookup filled (a new pick may replace them; what you typed yourself is never replaced).
 let SUG=[],SUGFOR='',PICK=-1,SEQ=0,AUTO={plat:false,genre:false,cover:false},sugT=0;
-function openDlg(g){EDIT=g||null;
-  $('dlgT').textContent=g?'Editar juego':'Añadir juego';
+function setKind(k){KIND=k;const c=k==='console';
+  for(const b of $('kindSeg').children)b.setAttribute('aria-pressed',b.dataset.k===k);
+  $('dlgT').textContent=(EDIT?'Editar ':'Añadir ')+(c?'consola':'juego');$('tLbl').textContent=c?'Nombre':'Título';$('pLbl').textContent=c?'Modelo':'Consola';$('gL').hidden=c;
+  $('fTitle').placeholder=c?'Escríbela como quieras: ps5 slim, switch oled, gameboy color…':'Escríbelo como quieras: fc27 switch 2, zelda tears…';
+  $('fNotes').placeholder=c?'Color, edición, estado, accesorios…':'Edición, región, estado…'}
+$('kindSeg').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.dataset.k===KIND)return;setKind(b.dataset.k);
+  if(AUTO.genre){$('fGenre').value='';AUTO.genre=false}SUG=[];SUGFOR='';PICK=-1;if($('fTitle').value.trim().length>=3){clearTimeout(sugT);runLookup(true)}};
+function openDlg(g){EDIT=g||null;setKind(g?(isCon(g)?'console':'game'):TAB==='consoles'?'console':'game');
   $('fTitle').value=g?.title||'';$('fPlat').value=g?.platform||'';$('fGenre').value=g?.genre||'';
   $('fSealed').checked=g?!!g.sealed:TAB==='sealed';$('fPrice').value=g?.price??'';$('fCover').value=g?.cover||'';$('fNotes').value=g?.notes||'';
   $('fErr').textContent='';$('cHint').textContent='';$('cHint').className='hint';$('delBtn').hidden=!g;syncSealed();preview();
@@ -427,7 +451,7 @@ const syncSealed=()=>{$('priceL').hidden=!$('fSealed').checked};
 $('fSealed').onchange=syncSealed;
 $('cancelBtn').onclick=()=>$('dlg').close();
 $('delBtn').onclick=()=>{const id=EDIT&&EDIT.id;$('dlg').close();if(id)remove(id)};
-function preview(){const u=$('fCover').value.trim(),p=$('cPrev');p.innerHTML=u?`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">`:'Sin portada';const i=p.querySelector('img');if(i)i.onerror=()=>{p.textContent='No se ve'}}
+function preview(){const u=$('fCover').value.trim(),p=$('cPrev');p.classList.toggle('con',KIND==='console');p.innerHTML=u?`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">`:'Sin portada';const i=p.querySelector('img');if(i)i.onerror=()=>{p.textContent='No se ve'}}
 $('fCover').oninput=()=>{AUTO.cover=false;preview()};
 $('fPlat').oninput=()=>{AUTO.plat=false};$('fPlat').onchange=()=>{if($('fTitle').value.trim().length>=3&&!(EDIT&&$('fTitle').value.trim()===EDIT.title)){clearTimeout(sugT);runLookup(true)}};$('fGenre').oninput=()=>{AUTO.genre=false};
 
@@ -436,7 +460,7 @@ const PALIAS=[
   [/\b(?:nintendo\s*)?switch\s*2\b|\bnsw?2\b/i,'Nintendo Switch 2'],[/\b(?:nintendo\s*)?switch\b|\bnsw\b/i,'Nintendo Switch'],
   [/\bps\s*5\b|\bplay\s*station\s*5\b|\bplay\s*5\b/i,'PlayStation 5'],[/\bps\s*4\b|\bplay\s*station\s*4\b|\bplay\s*4\b/i,'PlayStation 4'],
   [/\bps\s*3\b|\bplay\s*station\s*3\b|\bplay\s*3\b/i,'PlayStation 3'],[/\bps\s*2\b|\bplay\s*station\s*2\b|\bplay\s*2\b/i,'PlayStation 2'],
-  [/\bps\s*vita\b|\bvita\b/i,'PS Vita'],[/\bpsp\b/i,'PSP'],[/\bps\s*1\b|\bpsx\b|\bps\s*one\b|\bplay\s*station\b|\bplay\s*1\b/i,'PlayStation'],
+  [/\bps\s*vita\b|\bvita\b/i,'PS Vita'],[/\bpsp\b|\bplay\s*station\s*portable\b/i,'PSP'],[/\bps\s*1\b|\bpsx\b|\bps\s*one\b|\bplay\s*station\b|\bplay\s*1\b/i,'PlayStation'],
   [/\bwii\s*u\b/i,'Wii U'],[/\bwii\b/i,'Wii'],[/\bgame\s*cube\b|\bngc\b/i,'GameCube'],[/\bn\s*64\b|\bnintendo\s*64\b/i,'Nintendo 64'],
   [/\bsnes\b|\bsuper\s*nintendo\b|\bsuper\s*nes\b/i,'Super Nintendo'],[/\bnes\b/i,'NES'],
   [/\bgbc\b|\bgame\s*boy\s*colou?r\b/i,'Game Boy Color'],[/\bgba\b|\bgame\s*boy\s*advance\b/i,'Game Boy Advance'],[/\bgame\s*boy\b|\bgb\b/i,'Game Boy'],
@@ -511,16 +535,39 @@ async function lookup(text){
   games=games.map((g,i)=>({...g,s:score(g,words),e:eraFit(g,plat),i})).sort((a,b)=>b.s-a.s||b.e-a.e||a.i-b.i).slice(0,4);
   SCACHE.set(q,games);return games}
 
+/* Consoles: the Wikipedia article of the console (its photo is the cover); the extra words you typed (slim, oled, digital…) stay in the name */
+const NOTCON=/controller|peripheral|accessory|emulator|list of|\bseries of\b|video game(?! console)|game engine|operating system|online service|company/i;
+const cap=w=>/^(oled|sp|xl|ll|hd|lcd|gb|tb|ps|ds|dsi|usb)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1);
+async function lookupConsole(text){
+  // bare: what you typed besides the console (slim, digital, oled…)
+  let q=queryOf(text),bare=q;for(const [re,p] of PALIAS)if(re.test(q)){q=q.replace(re,' '+p+' ');bare=bare.replace(re,' ');break}
+  q=q.replace(/\s+/g,' ').trim();bare=bare.replace(/\s+/g,' ').trim();const fam=findPlat(q);const key='c|'+q;if(SCACHE.has(key))return SCACHE.get(key);
+  const {titles}=await searchTitles(q+' console');
+  const j=titles.length?await getJ(WAPI+'redirects=1&prop=pageimages|description|pageprops&ppprop=wikibase_item&piprop=thumbnail&pilicense=any&pithumbsize=500&titles='+encodeURIComponent(titles.slice(0,10).join('|'))):{};
+  const words=toks(q);
+  let out=Object.values(j.query?.pages||{}).filter(p=>/console|handheld|game system|portable game/i.test(p.description||'')&&!NOTCON.test((p.description||'').replace(/video game console/ig,''))&&!/^list of|accessor|game console$|system software/i.test(p.title))
+    .map(p=>{const s=p.thumbnail?.source||'',name=p.title.replace(/\s*\([^)]*\)\s*$/,''),have=new Set(toks(name));
+      // Words typed that the article name does not have: model or edition (Slim, OLED, Digital…)
+      const extra=bare.split(' ').filter(w=>{const t=toks(w);return t.length&&t.every(x=>!have.has(x))}).map(cap).join(' ');
+      return {name:extra?name+' '+extra:name,base:name,plat:findPlat(name)||name,year:'',genre:findPlat(name)&&findPlat(name)!==name?findPlat(name):'',
+        cover:s&&!/\.svg/i.test(s)?s.replace(/\?.*$/,''):null,qid:p.pageprops?.wikibase_item,s:words.filter(w=>have.has(w)).length/Math.max(words.length,1)+(fam&&findPlat(name)===fam?1:0),i:titles.indexOf(p.title)}})
+    .sort((a,b)=>b.s-a.s||(a.i<0?99:a.i)-(b.i<0?99:b.i));
+  out=out.filter(x=>x.s>=out[0]?.s*.6).slice(0,4);
+  // No photo in the article (only a logo): the console's main picture on Wikidata
+  const miss=out.filter(x=>!x.cover&&x.qid);
+  if(miss.length){const w=await getJ('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=claims&ids='+miss.map(x=>x.qid).join('|'));
+    for(const x of miss){const f=(w.entities?.[x.qid]?.claims?.P18||[])[0]?.mainsnak?.datavalue?.value;if(f&&!/\.svg$/i.test(f))x.cover='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f.replace(/ /g,'_'))+'?width=500'}}
+  SCACHE.set(key,out);return out}
 function showSug(typed){
   const h=$('mHint');$('mBox').hidden=false;
-  if(!SUG.length){h.className='hint';h.innerHTML='No lo encuentro en Wikipedia: se guardará tal como lo has escrito.';$('mList').innerHTML='';return}
+  if(!SUG.length){h.className='hint';h.innerHTML=`No ${KIND==='console'?'la':'lo'} encuentro en Wikipedia: se guardará tal como lo has escrito.`;$('mList').innerHTML='';return}
   h.className='hint';h.innerHTML=PICK>=0?`Se guardará como <b>${esc(SUG[PICK].name)}</b>. ¿No es este? Elige otro:`:'Se guardará tal como lo has escrito.';
   $('mList').innerHTML=SUG.map((s,i)=>`<button type="button" class="mrow" data-i="${i}" aria-pressed="${i===PICK}">${s.cover?`<img src="${esc(s.cover)}" alt="" referrerpolicy="no-referrer">`:'<span class="mth"></span>'}<span><b>${esc(s.name)}</b><small>${[s.year,s.genre].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></span></button>`).join('')+
     `<button type="button" class="mrow none" data-i="-1" aria-pressed="${PICK<0}"><span>Ninguno: dejar «${esc(typed)}»</span></button>`}
 function applyPick(){
   const s=SUG[PICK],put=(k,id,v)=>{if(!$(id).value.trim()||AUTO[k]){$(id).value=v||'';AUTO[k]=!!v}};
-  if(s){put('genre','fGenre',s.genre);put('cover','fCover',s.cover)}
-  else{for(const [k,id] of [['genre','fGenre'],['cover','fCover']])if(AUTO[k]){$(id).value='';AUTO[k]=false}}
+  if(s){if(KIND==='console')put('plat','fPlat',s.plat);else put('genre','fGenre',s.genre);put('cover','fCover',s.cover)}
+  else{for(const [k,id] of [['genre','fGenre'],['cover','fCover']].concat(KIND==='console'?[['plat','fPlat']]:[]))if(AUTO[k]){$(id).value='';AUTO[k]=false}}
   preview()}
 async function runLookup(force){
   const typed=$('fTitle').value.trim(),seq=++SEQ;
@@ -528,10 +575,10 @@ async function runLookup(force){
   const p=findPlat(typed);if(p&&(!$('fPlat').value.trim()||AUTO.plat)){$('fPlat').value=p;AUTO.plat=true}
   if(typed.length<3){$('mBox').hidden=true;SUG=[];PICK=-1;applyPick();return}
   if(EDIT&&!force&&typed===EDIT.title)return;
-  $('mBox').hidden=false;$('mHint').className='hint';$('mHint').innerHTML='<span class="spin"></span>Buscando el juego…';
+  $('mBox').hidden=false;$('mHint').className='hint';$('mHint').innerHTML=`<span class="spin"></span>Buscando ${KIND==='console'?'la consola':'el juego'}…`;
   // The console chosen in «Consola» helps too (Ocarina of Time on Switch 2 is the 2026 remake, not the N64 one)
   const pf=$('fPlat').value.trim(),q=typed+(pf&&!findPlat(typed)?' '+pf:'');
-  const games=await lookup(q);if(seq!==SEQ)return;
+  const games=KIND==='console'?await lookupConsole(typed):await lookup(q);if(seq!==SEQ)return;
   SUG=games;SUGFOR=typed;PICK=games.length?0:-1;showSug(typed);applyPick()}
 $('fTitle').addEventListener('input',()=>{clearTimeout(sugT);sugT=setTimeout(()=>runLookup(false),650)});
 $('findBtn').onclick=()=>{clearTimeout(sugT);runLookup(true)};
@@ -567,16 +614,16 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();
   const title=PICK>=0&&SUG[PICK]?SUG[PICK].name:typed;
   const sealed=$('fSealed').checked,pv=$('fPrice').value.trim();
   if(sealed&&pv&&!(+pv>=0)){$('fErr').textContent='El precio no es válido.';return}
-  const row={title,platform:normPlat($('fPlat').value.trim()),genre:$('fGenre').value.trim(),sealed,price:sealed&&pv!==''?Math.round(+pv*100)/100:null,cover:$('fCover').value.trim()||null,notes:$('fNotes').value.trim()||null,updated_at:new Date().toISOString()};
+  const con=KIND==='console',row={kind:KIND,title,platform:normPlat($('fPlat').value.trim()||(con?findPlat(title):'')),genre:con?'':$('fGenre').value.trim(),sealed,price:sealed&&pv!==''?Math.round(+pv*100)/100:null,cover:$('fCover').value.trim()||null,notes:$('fNotes').value.trim()||null,updated_at:new Date().toISOString()};
   $('saveBtn').disabled=true;
   try{let saved;
     if(EDIT){const {data,error}=await sb.from('games').update(row).eq('id',EDIT.id).select().single();if(error)throw error;saved=data;GAMES=GAMES.map(g=>g.id===saved.id?saved:g)}
     else{const {data,error}=await sb.from('games').insert(row).select().single();if(error)throw error;saved=data;GAMES.push(saved)}
-    $('dlg').close();render();toast(EDIT?'Cambios guardados':`«${saved.title}» añadido`);
+    $('dlg').close();render();toast(EDIT?'Cambios guardados':`«${saved.title}» ${con?'añadida':'añadido'}`);
     if(!saved.cover)autoCover(saved)}
   catch(err){$('fErr').textContent='No se pudo guardar: '+err.message}
   finally{$('saveBtn').disabled=false}});
-async function autoCover(g){const u=await findCover(g.title);if(!u)return;
+async function autoCover(g){const u=isCon(g)?(await lookupConsole(g.title))[0]?.cover:await findCover(g.title);if(!u)return;
   const {data,error}=await sb.from('games').update({cover:u}).eq('id',g.id).is('cover',null).select().single();
   if(!error&&data){GAMES=GAMES.map(x=>x.id===data.id?data:x);render()}}
 
