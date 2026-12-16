@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Juegos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Same GRAPHITE look as the cards site (Cami985/tcg): graphite neutrals, white ink, glass panels,
+   a faint blueprint grid behind the hero, figures in mono. The covers are the only colour. */
+:root{color-scheme:dark;--bg:#09090b;--ink:#f2f2f4;--mute:#8b8b94;--line:#222227;--card:#111114;--up:#5ee39a;--down:#ff6b61;--dot:#5ec8ff;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;letter-spacing:-.005em;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.band{position:relative;z-index:1;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,.gn,.tn{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.03em;line-height:1.05}
+h2{font-size:clamp(28px,3.4vw,40px);margin:0 0 14px}
+:is(.big,.kpis b,.badge,.gv,.price,.vprice){font-family:var(--mono);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* Hero */
+.hero{--ink:#fff;--mute:#8e8e97;--line:rgb(255 255 255/.08);--card:rgb(255 255 255/.04);position:relative;overflow:hidden;background:#050506;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 60% 70% at 85% 20%,rgb(255 255 255/.07),transparent 70%),linear-gradient(rgb(255 255 255/.035) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgb(255 255 255/.035) 1px,transparent 1px) 0 0/48px 48px;-webkit-mask:radial-gradient(ellipse 90% 80% at 60% 40%,#000 30%,transparent 85%);mask:radial-gradient(ellipse 90% 80% at 60% 40%,#000 30%,transparent 85%)}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(8px,2vw,24px)}
+.word{display:block;margin:0;font:700 clamp(56px,9vw,112px)/.95 "Space Grotesk",sans-serif;color:transparent;background:linear-gradient(180deg,#fff 30%,#77777f);-webkit-background-clip:text;background-clip:text;letter-spacing:-.055em;padding-bottom:.06em}
+.rbtag{display:inline-flex;align-items:center;gap:10px;font:500 11px/1.2 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-top:12px}
+.rbtag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 12px var(--dot)}
+.sub{font:400 12px/1.5 var(--mono);color:var(--mute);letter-spacing:.02em;margin:14px 0 0}
+.tag{position:relative;isolation:isolate;margin-top:24px;max-width:600px;padding:20px 24px 18px;border-radius:20px;background:rgb(255 255 255/.03);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tag::before{content:"";position:absolute;inset:0;z-index:-1;padding:1px;border-radius:inherit;background:conic-gradient(from var(--sw,0deg),rgb(255 255 255/.06) 0deg,rgb(255 255 255/.55) 40deg,rgb(255 255 255/.06) 90deg,rgb(255 255 255/.06) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:sweep 7s linear infinite}
+@property --sw{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes sweep{to{--sw:360deg}}
+.lbl,.kpis span{font:500 11px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.14em;color:var(--mute)}
+.big{font-size:clamp(40px,6.2vw,64px);font-weight:400;letter-spacing:-.05em;margin:2px 0 12px;white-space:nowrap;line-height:1.05}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.kpis b{display:block;font-size:22px;white-space:nowrap}
+/* Fan of covers on the right */
+.stage{position:relative;height:clamp(300px,30vw,400px)}
+.fan{position:absolute;inset:0}
+.fan::before{content:"";position:absolute;left:50%;bottom:-8px;width:80%;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.55),transparent)}
+.fan .fc{position:absolute;left:50%;bottom:0;width:clamp(140px,14vw,190px);aspect-ratio:3/4;margin-left:calc(clamp(140px,14vw,190px)/-2);border-radius:12px;overflow:hidden;background:#121215;border:1px solid rgb(255 255 255/.22);box-shadow:0 24px 48px rgb(0 0 0/.75);transform-origin:50% 120%}
+.fan .fc img{width:100%;height:100%;object-fit:cover;display:block}
+.fan .fc .ph{display:grid;place-items:center;height:100%;padding:12px;text-align:center;font:600 16px "Space Grotesk",sans-serif;color:var(--mute)}
+.fan .fc.l{transform:rotate(-12deg) translateX(-62%)}.fan .fc.r{transform:rotate(12deg) translateX(62%)}.fan .fc.c{transform:translateY(-6%);z-index:2}
+.fan .fc .badge{left:0;right:0;bottom:0;border:0;border-radius:0;padding:34px 10px 9px;text-align:center;font-size:15px;background:linear-gradient(180deg,transparent,rgb(0 0 0/.55) 40%,rgb(0 0 0/.88));-webkit-backdrop-filter:none;backdrop-filter:none}
+.fan .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:15px;padding:20px;border:1px dashed var(--line);border-radius:20px}
+/* Account pill */
+.acct{position:absolute;top:14px;right:max(5vw,16px);z-index:3;display:flex;gap:8px;align-items:center;font:500 12px var(--mono);color:var(--mute)}
+.acct button{min-height:34px;padding:0 14px;font-size:13px}
+
+/* Controls */
+button{font:500 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s}
+button:hover{border-color:rgb(255 255 255/.28)}
+button.pri{background:#fff;border-color:#fff;color:#09090b;font-weight:600}button.pri:hover{background:#d9d9de}
+button.lnk{background:none;border:0;color:#d6d6dc;padding:0 8px;min-height:36px;border-radius:8px}
+button.lnk.ico{min-width:40px;display:inline-grid;place-items:center;padding:0 6px}button.lnk.ico:hover{background:var(--card)}button.lnk.del{color:var(--down)}
+button:disabled{opacity:.6;cursor:default}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#0e0e11;border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
+textarea{border-radius:14px;resize:vertical;min-height:80px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:#0e0e11}
+.seg button{border:0;border-radius:999px;min-height:38px;padding:0 16px;background:transparent;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#f2f2f4;color:#09090b;font-weight:600}
+.seg button .n{font:500 12px var(--mono);margin-left:6px;opacity:.7}
+.tabs{margin-bottom:16px;flex-wrap:wrap}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:16px}
+#q{flex:1 1 220px}
+.state{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:20px}
+.sumline{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin:-4px 0 16px;color:var(--mute);font-size:15px}.sumline b{font:500 22px var(--mono);color:var(--ink);letter-spacing:-.02em}
+
+/* Groups */
+.grp{border:1px solid var(--line);border-radius:16px;margin-bottom:12px;background:linear-gradient(180deg,rgb(255 255 255/.025),transparent 60%),var(--card)}
+.grp>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;border-radius:16px}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:"";width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(-45deg);transition:transform .2s}
+.grp[open]>summary::before{transform:rotate(45deg)}
+.gn{display:block;font-size:18px;line-height:1.2}.gc{font:500 12px var(--mono);color:var(--mute);margin-left:8px;letter-spacing:.04em}
+.gv{font-size:17px;white-space:nowrap}
+.gb{padding:4px 14px 16px}
+
+/* Grid of covers */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 16px;padding-top:8px}
+.tile .pic{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#111114;border:1px solid var(--line);padding:0;cursor:pointer;min-height:0;transition:border-color .3s,box-shadow .3s,transform .3s}
+.tile .pic:hover{border-color:rgb(255 255 255/.35);box-shadow:0 18px 40px rgb(0 0 0/.6);transform:translateY(-3px)}
+.tile .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{display:grid;place-items:center;height:100%;padding:12px;text-align:center;font:600 16px "Space Grotesk",sans-serif;color:var(--mute);background:radial-gradient(circle at 30% 20%,rgb(255 255 255/.06),transparent 60%)}
+.badge{position:absolute;left:6px;bottom:6px;color:#fff;font-size:13px;padding:3px 8px;border-radius:7px;white-space:nowrap;background:rgb(9 9 11/.82);border:1px solid rgb(255 255 255/.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.badge.none{font-family:Inter,sans-serif;color:var(--mute)}
+.seal{position:absolute;top:6px;right:6px;font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#09090b;background:#fff;padding:5px 7px;border-radius:999px}
+.tile .tn{font-weight:500;font-size:15px;letter-spacing:-.01em;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .acts{display:flex;gap:2px;margin-left:-6px}
+
+/* List */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--mute);padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.r,th.r{text-align:right;white-space:nowrap}
+.th{width:44px;aspect-ratio:3/4;object-fit:cover;border-radius:5px;display:block;background:var(--card);border:1px solid var(--line)}
+.cn{font-weight:600}
+.pill{display:inline-block;font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:4px 7px;margin-left:6px;color:var(--ink);vertical-align:2px}
+td.acts{white-space:nowrap;text-align:right}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 12px;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td:first-child{grid-row:span 3}.stack td.hide-m{display:none}}
+
+/* Dialogs (glass) */
+dialog{width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;padding:0;color:var(--ink);border-radius:22px;background:rgb(24 24 30/.66);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid rgb(255 255 255/.14);box-shadow:0 30px 90px rgb(0 0 0/.65),inset 0 1px 0 rgb(255 255 255/.08)}
+dialog::backdrop{background:rgb(0 0 0/.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){dialog{background:#141418}}
+dialog :is(input,select,textarea){background:rgb(0 0 0/.32);border-color:rgb(255 255 255/.12)}
+dialog button:not(.pri):not(.lnk){background:rgb(255 255 255/.08);border-color:rgb(255 255 255/.16)}
+dialog h2{margin:0;font-size:28px}dialog h2:focus{outline:none}
+form.f{padding:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f label{display:grid;gap:4px;font-size:14px;font-weight:500;color:var(--mute)}.f .w{grid-column:1/-1}
+.f .chk{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;cursor:pointer;min-height:44px}
+.f .chk input{min-height:auto;width:22px;height:22px;margin:0;accent-color:#fff;flex:none}
+.f .chk small{color:var(--mute);font-size:13px}
+.f .btns{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.f .btns .sp{margin-right:auto}
+.coverrow{grid-column:1/-1;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start}
+#cPrev{width:84px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:rgb(0 0 0/.3);border:1px solid rgb(255 255 255/.12);display:grid;place-items:center;color:var(--mute);font-size:12px;text-align:center}
+#cPrev img{width:100%;height:100%;object-fit:cover;display:block}
+.crow{display:flex;gap:8px;flex-wrap:wrap}.crow input{flex:1 1 200px}
+.hint{font-size:13px;color:var(--mute);margin:0}.hint.bad{color:var(--down)}
+.err{grid-column:1/-1;color:var(--down);font-size:14px;min-height:1em;margin:0}
+
+/* Toast + back to top */
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;width:min(460px,calc(100vw - 32px));display:flex;gap:10px;align-items:center;transform:translate(-50%,12px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s .25s;padding:12px 12px 12px 18px;border-radius:18px;color:#f2f2f4;font-size:15px;background:rgb(28 28 34/.72);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgb(255 255 255/.14);box-shadow:0 18px 50px rgb(0 0 0/.55)}
+#toast.on{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto;transition:transform .25s,opacity .25s}
+#toastT{flex:1}#toast button{flex:none;min-height:36px;padding:0 14px;background:rgb(255 255 255/.12);border-color:rgb(255 255 255/.18);color:#fff;font-weight:600}
+#toTop{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:8;width:52px;height:52px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:rgb(242 242 244/.92);color:#09090b;border:1px solid rgb(255 255 255/.4);box-shadow:0 10px 30px rgb(0 0 0/.55);opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .25s,transform .25s}
+#toTop.on{opacity:1;transform:none;pointer-events:auto}
+body:has(#toast.on) #toTop{transform:translateY(-76px)}
+
+/* Sign-in screen */
+#landing{position:relative;z-index:1;min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.lbox{width:min(420px,100%)}
+.lbox h1{font:600 clamp(48px,12vw,72px)/1 "Space Grotesk",sans-serif;letter-spacing:-.05em;margin:14px 0 6px}
+.lbox .sub{margin:0 0 26px;font-size:13px}
+#loginForm{display:grid;gap:14px;padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgb(255 255 255/.025),transparent 60%),var(--card)}
+#loginForm label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
+#loginMsg{min-height:1.2em;margin:0;font-size:14px;color:var(--mute)}#loginMsg.bad{color:var(--down)}
+.lmode>:not(#landing,script){display:none!important}body:not(.lmode)>#landing{display:none}
+
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr);gap:20px}.stage{height:250px}.fan .fc{width:120px;margin-left:-60px}.fan .fc.l{transform:rotate(-9deg) translateX(-50%)}.fan .fc.r{transform:rotate(9deg) translateX(50%)}.tag{max-width:none}.acct{top:10px}}
+@media(max-width:600px){#acctWho{display:none}.hero{padding-top:56px}form.f{grid-template-columns:minmax(0,1fr);padding:18px}.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px 12px}.tabs{display:flex;width:100%}.tabs button{flex:1;padding:0 8px}}
+@media(prefers-reduced-motion:reduce){.tag::before{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body class="lmode">
+<section id="landing"><div class="lbox">
+  <span class="rbtag">Consolas · Inventario personal</span>
+  <h1>Juegos</h1>
+  <p class="sub">Inventario privado. Entra con tu cuenta (la misma que en la web de cartas).</p>
+  <form id="loginForm">
+    <label>Email<input id="lEmail" type="email" autocomplete="email" required></label>
+    <label>Contraseña<input id="lPass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <p id="loginMsg" role="status"></p>
+    <button class="pri" id="lGo">Entrar</button>
+  </form>
+</div></section>
+
+<header class="band hero"><div class="acct"><span id="acctWho"></span><button type="button" id="outBtn">Salir</button></div><div class="in hgrid">
+  <div>
+    <h1 class="word">Juegos</h1>
+    <span class="rbtag">Consolas · Inventario personal</span>
+    <p class="sub" id="status">Cargando…</p>
+    <div class="tag">
+      <div class="lbl" id="mLbl">Juegos en la colección</div>
+      <div class="big" id="total">—</div>
+      <div class="kpis" id="kpis"></div>
+    </div>
+  </div>
+  <div class="stage"><div class="fan" id="fan" aria-label="Portadas destacadas"></div></div>
+</div></header>
+
+<main class="band"><div class="in">
+  <h2 id="listH">Mis juegos</h2>
+  <div class="seg tabs" id="tabSeg" role="group" aria-label="Agrupar">
+    <button type="button" data-t="plat">Por consola</button><button type="button" data-t="genre">Por género</button><button type="button" data-t="sealed">Sellados<span class="n" id="nSealed"></span></button>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar por título, consola o género" aria-label="Buscar">
+    <div class="seg" id="viewSeg" role="group" aria-label="Vista"><button type="button" data-v="grid" aria-label="Vista de portadas" title="Portadas"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></g></svg></button><button type="button" data-v="list" aria-label="Vista de lista" title="Lista"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><g fill="currentColor"><rect x="2" y="3" width="3" height="3" rx="1"/><rect x="7" y="3.5" width="11" height="2" rx="1"/><rect x="2" y="8.5" width="3" height="3" rx="1"/><rect x="7" y="9" width="11" height="2" rx="1"/><rect x="2" y="14" width="3" height="3" rx="1"/><rect x="7" y="14.5" width="11" height="2" rx="1"/></g></svg></button></div>
+    <button type="button" id="foldBtn">Plegar todo</button>
+    <button type="button" class="pri" id="addBtn">+ Añadir juego</button>
+  </div>
+  <div id="sumLine" class="sumline" hidden></div>
+  <div id="listWrap"><div class="state">Cargando…</div></div>
+</div></main>
+
+<dialog id="dlg"><form class="f" id="form" novalidate>
+  <h2 id="dlgT" tabindex="-1" autofocus>Añadir juego</h2>
+  <label class="w">Título<input id="fTitle" required maxlength="200" autocomplete="off" placeholder="p. ej. The Legend of Zelda: Tears of the Kingdom"></label>
+  <label>Consola<input id="fPlat" list="platList" autocomplete="off" placeholder="Elige o escribe"></label>
+  <label>Género<input id="fGenre" list="genreList" autocomplete="off" placeholder="Elige o escribe"></label>
+  <label class="chk w"><input type="checkbox" id="fSealed"><span>Sellado <small>(aparece también en «Sellados», con su precio)</small></span></label>
+  <label id="priceL" hidden>Precio (€)<input id="fPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+  <div class="coverrow">
+    <div id="cPrev">Sin portada</div>
+    <div style="display:grid;gap:6px">
+      <label>Portada (enlace a una imagen)<div class="crow"><input id="fCover" type="url" autocomplete="off" placeholder="Se busca sola si la dejas vacía"><button type="button" id="findBtn">Buscar</button></div></label>
+      <p class="hint" id="cHint"></p>
+    </div>
+  </div>
+  <label class="w">Notas<textarea id="fNotes" maxlength="1000" placeholder="Edición, región, estado…"></textarea></label>
+  <p class="err" id="fErr"></p>
+  <div class="btns"><button type="button" class="lnk del sp" id="delBtn" hidden>Quitar</button><button type="button" id="cancelBtn">Cancelar</button><button class="pri" type="submit" id="saveBtn">Guardar</button></div>
+</form></dialog>
+
+<datalist id="platList"></datalist><datalist id="genreList"></datalist>
+<div id="toast" role="status"><span id="toastT"></span><button type="button" id="undoBtn">Deshacer</button></div>
+<button type="button" id="toTop" aria-label="Volver arriba" title="Volver arriba"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<script src="vendor/supabase.js"></script><script src="config.js"></script>
+<script>
+const CFG=window.MC_CONFIG||{},$=id=>document.getElementById(id);
+const sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,detectSessionInUrl:true}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
+const coll=new Intl.Collator('es',{sensitivity:'base',numeric:true});
+const PLATS=['PlayStation 5','PlayStation 4','PlayStation 3','PlayStation 2','PlayStation','PSP','PS Vita','Nintendo Switch 2','Nintendo Switch','Wii U','Wii','GameCube','Nintendo 64','Super Nintendo','NES','Game Boy','Game Boy Color','Game Boy Advance','Nintendo DS','Nintendo 3DS','Xbox Series X|S','Xbox One','Xbox 360','Xbox','Mega Drive','Master System','Saturn','Dreamcast','Game Gear','PC'];
+const GENRES=['Acción','Aventura','Acción-aventura','Rol (RPG)','Plataformas','Shooter','Lucha','Deportes','Carreras','Estrategia','Puzle','Simulación','Terror','Sigilo','Mundo abierto','Party','Musical','Arcade','Metroidvania','Roguelike','Visual novel','Recopilatorio'];
+let USER=null,GAMES=[],TAB=localStorage.jTab||'plat',VIEW=localStorage.jView||'grid',Q='',EDIT=null,undo=null;
+const closed=new Set();
+
+/* ---------- Sign in ---------- */
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){document.body.classList.add('lmode');$('lEmail').focus();return}
+  USER=session.user;document.body.classList.remove('lmode');$('acctWho').textContent=USER.email||'';load()}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('loginMsg');$('lGo').disabled=true;m.className='';m.textContent='Entrando…';
+  try{const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});if(error)throw error;m.textContent='';start()}
+  catch(err){m.className='bad';m.textContent=/Invalid login/i.test(err.message)?'Email o contraseña incorrectos.':/confirm/i.test(err.message)?'Confirma primero tu email.':'No se pudo: '+err.message}
+  finally{$('lGo').disabled=false}});
+$('outBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+/* ---------- Data ---------- */
+async function load(){
+  const {data,error}=await sb.from('games').select('*').order('title');
+  if(error){$('status').textContent='No se pudo cargar';$('listWrap').innerHTML=`<div class="state">${/games|relation|schema cache/i.test(error.message)?'Falta crear la tabla de juegos en Supabase (supabase/juegos.sql).':'No se pudo cargar: '+esc(error.message)}</div>`;return}
+  GAMES=data||[];render()}
+const groupKey=g=>TAB==='genre'?(g.genre||'Sin género'):(g.platform||'Sin consola');
+const sumPrice=a=>a.reduce((s,g)=>s+(+g.price||0),0);
+
+/* ---------- Render ---------- */
+function render(){
+  for(const b of $('tabSeg').children)b.setAttribute('aria-pressed',b.dataset.t===TAB);
+  for(const b of $('viewSeg').children)b.setAttribute('aria-pressed',b.dataset.v===VIEW);
+  const sealed=GAMES.filter(g=>g.sealed),uniq=a=>new Set(a.filter(Boolean)).size;
+  $('nSealed').textContent=sealed.length||'';
+  // Datalists: defaults + what you already use
+  $('platList').innerHTML=[...new Set([...GAMES.map(g=>g.platform).filter(Boolean),...PLATS])].map(p=>`<option value="${esc(p)}">`).join('');
+  $('genreList').innerHTML=[...new Set([...GAMES.map(g=>g.genre).filter(Boolean),...GENRES])].map(p=>`<option value="${esc(p)}">`).join('');
+  // Hero panel: prices only in the Sellados tab
+  const kp=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  if(TAB==='sealed'){
+    const priced=sealed.filter(g=>g.price!=null);
+    $('mLbl').textContent='Valor de los sellados';$('total').textContent=eur.format(sumPrice(sealed));
+    $('kpis').innerHTML=kp(sealed.length,'sellados')+kp(uniq(sealed.map(g=>g.platform)),'consolas')+kp(sealed.length-priced.length,'sin precio')}
+  else{$('mLbl').textContent='Juegos en la colección';$('total').textContent=GAMES.length;
+    $('kpis').innerHTML=kp(uniq(GAMES.map(g=>g.platform)),'consolas')+kp(uniq(GAMES.map(g=>g.genre)),'géneros')+kp(sealed.length,'sellados')}
+  $('status').textContent=GAMES.length?`${GAMES.length} ${GAMES.length===1?'juego':'juegos'} · ${sealed.length} ${sealed.length===1?'sellado':'sellados'}`:'Todavía no hay juegos';
+  renderFan(sealed);
+  $('listH').textContent=TAB==='sealed'?'Sellados':'Mis juegos';
+  // List
+  const q=Q.trim().toLowerCase();
+  let rows=TAB==='sealed'?sealed:GAMES;
+  if(q)rows=rows.filter(g=>[g.title,g.platform,g.genre,g.notes].join(' ').toLowerCase().includes(q));
+  const sl=$('sumLine');
+  if(TAB==='sealed'&&rows.length){sl.hidden=false;sl.innerHTML=`<span><b>${eur.format(sumPrice(rows))}</b></span><span>${rows.length} ${rows.length===1?'juego sellado':'juegos sellados'}${q?' (filtrados)':''}</span>`}else sl.hidden=true;
+  if(!rows.length){$('listWrap').innerHTML=`<div class="state">${q?'Ningún juego coincide con la búsqueda.':TAB==='sealed'?'Aún no hay juegos sellados. Marca «Sellado» al añadir o editar un juego.':'Aún no hay juegos. Pulsa «+ Añadir juego».'}</div>`;return}
+  const groups=new Map();
+  for(const g of rows){const k=groupKey(g);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g)}
+  const keys=[...groups.keys()].sort((a,b)=>/^Sin /.test(a)-/^Sin /.test(b)||groups.get(b).length-groups.get(a).length||coll.compare(a,b));
+  $('listWrap').innerHTML=keys.map(k=>{const a=groups.get(k).sort((x,y)=>coll.compare(x.title,y.title));
+    const id=TAB+'|'+k,open=q||!closed.has(id);
+    return `<details class="grp" data-k="${esc(id)}"${open?' open':''}><summary><span class="gn">${esc(k)}<span class="gc">${a.length}</span></span>${TAB==='sealed'?`<span class="gv">${eur.format(sumPrice(a))}</span>`:''}</summary><div class="gb">${VIEW==='grid'?grid(a):table(a)}</div></details>`}).join('');
+  $('foldBtn').textContent=keys.every(k=>closed.has(TAB+'|'+k))?'Desplegar todo':'Plegar todo';
+}
+const metaOf=g=>TAB==='plat'?g.genre:TAB==='genre'?g.platform:g.genre;
+const pencil='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
+const trash='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+const acts=g=>`<button type="button" class="lnk ico" data-e="${g.id}" aria-label="Editar ${esc(g.title)}" title="Editar">${pencil}</button><button type="button" class="lnk ico del" data-d="${g.id}" aria-label="Quitar ${esc(g.title)}" title="Quitar">${trash}</button>`;
+const cover=g=>g.cover?`<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:this.dataset.t}))" data-t="${esc(g.title)}">`:`<span class="ph">${esc(g.title)}</span>`;
+function grid(a){return `<div class="grid">${a.map(g=>`<div class="tile"><button type="button" class="pic" data-e="${g.id}" aria-label="Editar ${esc(g.title)}">${cover(g)}${TAB!=='sealed'&&g.sealed?'<span class="seal">Sellado</span>':''}${TAB==='sealed'?(g.price!=null?`<span class="badge">${eur.format(g.price)}</span>`:'<span class="badge none">Sin precio</span>'):''}</button><div class="tn" title="${esc(g.title)}">${esc(g.title)}</div><div class="meta">${esc(metaOf(g)||'—')}</div><div class="acts">${acts(g)}</div></div>`).join('')}</div>`}
+function table(a){const s=TAB==='sealed';return `<table class="stack"><thead><tr><th></th><th>Título</th><th>${TAB==='genre'?'Consola':'Género'}</th>${s?'<th class="r">Precio</th>':''}<th></th></tr></thead><tbody>${a.map(g=>`<tr><td>${g.cover?`<img class="th" src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="th" style="display:block"></span>'}</td><td><span class="cn">${esc(g.title)}</span>${!s&&g.sealed?'<span class="pill">Sellado</span>':''}${g.notes?`<div class="meta" style="white-space:normal">${esc(g.notes)}</div>`:''}</td><td class="meta">${esc(metaOf(g)||'—')}</td>${s?`<td class="r price">${g.price!=null?eur.format(g.price):'<span class="meta">Sin precio</span>'}</td>`:''}<td class="acts">${acts(g)}</td></tr>`).join('')}</tbody></table>`}
+function renderFan(sealed){
+  // Sellados: the three most valuable. Otherwise: the three most recently added with a cover.
+  const pick=TAB==='sealed'?[...sealed].sort((a,b)=>(+b.price||0)-(+a.price||0)).slice(0,3):[...GAMES].filter(g=>g.cover).sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,3);
+  if(!pick.length){$('fan').innerHTML=`<div class="empty">${TAB==='sealed'?'Aquí saldrán tus sellados más valiosos.':'Aquí saldrán las portadas de tus últimos juegos.'}</div>`;return}
+  const pos=pick.length===1?['c']:pick.length===2?['l','r']:['c','l','r'];
+  $('fan').innerHTML=pick.map((g,i)=>`<div class="fc ${pos[i]}">${g.cover?`<img src="${esc(g.cover)}" alt="${esc(g.title)}" referrerpolicy="no-referrer">`:`<span class="ph">${esc(g.title)}</span>`}${TAB==='sealed'&&g.price!=null?`<span class="badge">${eur.format(g.price)}</span>`:''}</div>`).join('');
+}
+
+/* ---------- Events ---------- */
+$('tabSeg').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=localStorage.jTab=b.dataset.t;render()};
+$('viewSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;VIEW=localStorage.jView=b.dataset.v;render()};
+$('q').oninput=e=>{Q=e.target.value;render()};
+$('listWrap').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('.grp')||Q.trim())return;d.open?closed.delete(d.dataset.k):closed.add(d.dataset.k);
+  const all=[...document.querySelectorAll('.grp')];$('foldBtn').textContent=all.every(x=>!x.open)?'Desplegar todo':'Plegar todo'},true);
+$('foldBtn').onclick=()=>{const all=[...document.querySelectorAll('.grp')],fold=all.some(d=>d.open);for(const d of all){d.open=!fold;fold?closed.add(d.dataset.k):closed.delete(d.dataset.k)}$('foldBtn').textContent=fold?'Desplegar todo':'Plegar todo'};
+$('listWrap').onclick=e=>{const ed=e.target.closest('[data-e]'),dl=e.target.closest('[data-d]');if(ed)openDlg(GAMES.find(g=>g.id===ed.dataset.e));else if(dl)remove(dl.dataset.d)};
+$('addBtn').onclick=()=>openDlg(null);
+{const tt=$('toTop'),upd=()=>tt.classList.toggle('on',scrollY>600);addEventListener('scroll',upd,{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- Add / edit ---------- */
+function openDlg(g){EDIT=g||null;
+  $('dlgT').textContent=g?'Editar juego':'Añadir juego';
+  $('fTitle').value=g?.title||'';$('fPlat').value=g?.platform||'';$('fGenre').value=g?.genre||'';
+  $('fSealed').checked=g?!!g.sealed:TAB==='sealed';$('fPrice').value=g?.price??'';$('fCover').value=g?.cover||'';$('fNotes').value=g?.notes||'';
+  $('fErr').textContent='';$('cHint').textContent='';$('cHint').className='hint';$('delBtn').hidden=!g;syncSealed();preview();
+  $('dlg').showModal();if(!matchMedia('(pointer: coarse)').matches)$('fTitle').focus()}
+const syncSealed=()=>{$('priceL').hidden=!$('fSealed').checked};
+$('fSealed').onchange=syncSealed;
+$('cancelBtn').onclick=()=>$('dlg').close();
+$('delBtn').onclick=()=>{const id=EDIT&&EDIT.id;$('dlg').close();if(id)remove(id)};
+function preview(){const u=$('fCover').value.trim(),p=$('cPrev');p.innerHTML=u?`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">`:'Sin portada';const i=p.querySelector('img');if(i)i.onerror=()=>{p.textContent='No se ve'}}
+$('fCover').oninput=preview;
+// Cover search on Wikipedia (free, no key): the main picture of the game's article is usually its box art.
+// Only pictures uploaded to English Wikipedia itself count: those are the non-free box arts (Commons has photos of consoles, logos…).
+async function findCover(title){
+  const API='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages|description&piprop=thumbnail&pilicense=any&pithumbsize=500&';
+  const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  // A game article ("2017 video game"), with a picture uploaded to English Wikipedia
+  const img=p=>{const s=p?.thumbnail?.source||'';return /video game/i.test(p?.description||'')&&!/expansion|series|franchise|soundtrack/i.test(p.description)&&/upload\.wikimedia\.org\/wikipedia\/en\//.test(s)&&!/\.svg/i.test(s)?s.replace(/\?.*$/,''):null};
+  const pages=async q=>{try{const r=await fetch(API+q);if(!r.ok)return[];const j=await r.json();return Object.values(j.query?.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0))}catch{return[]}};
+  const t=title.trim(),nt=norm(t);
+  // 1) The article with exactly that name ("X (video game)" first, it is the game when the name is ambiguous)
+  const ex=await pages('titles='+encodeURIComponent(`${t} (video game)|${t}`));
+  const exHit=ex.find(p=>/\(video game\)/.test(p.title)&&img(p))||ex.find(p=>img(p));if(exHit)return img(exHit);
+  // 2) Search: a result whose name matches the title, else the best result if it has a box art
+  const se=await pages('generator=search&gsrlimit=4&gsrsearch='+encodeURIComponent(`"${t}" video game`));
+  const same=se.find(p=>img(p)&&(norm(p.title)===nt||norm(p.title).startsWith(nt)||nt.startsWith(norm(p.title))));
+  if(same)return img(same);
+  // 3) Spanish name (Pokémon Escarlata…): find the Spanish article and follow its link to the English one
+  try{const r=await fetch('https://es.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=langlinks&lllang=en&gsrsearch='+encodeURIComponent(`${t} videojuego`));
+    const p=Object.values((await r.json()).query?.pages||{})[0],en=p?.langlinks?.[0]?.['*'];
+    if(en){const hit=(await pages('titles='+encodeURIComponent(en))).find(img);if(hit)return img(hit)}}catch{}
+  if(se[0]&&img(se[0]))return img(se[0]);
+  return null}
+$('findBtn').onclick=async()=>{const t=$('fTitle').value.trim(),h=$('cHint');if(!t){h.className='hint bad';h.textContent='Escribe primero el título.';return}
+  $('findBtn').disabled=true;h.className='hint';h.textContent='Buscando portada…';
+  const u=await findCover(t);$('findBtn').disabled=false;
+  if(u){$('fCover').value=u;preview();h.textContent='Portada encontrada en Wikipedia. Si no es la buena, pega otro enlace.'}else{h.className='hint bad';h.textContent='No se ha encontrado. Pega el enlace de una imagen.'}};
+$('form').addEventListener('submit',async e=>{e.preventDefault();
+  const title=$('fTitle').value.trim();if(!title){$('fErr').textContent='Falta el título.';$('fTitle').focus();return}
+  const sealed=$('fSealed').checked,pv=$('fPrice').value.trim();
+  if(sealed&&pv&&!(+pv>=0)){$('fErr').textContent='El precio no es válido.';return}
+  const row={title,platform:$('fPlat').value.trim(),genre:$('fGenre').value.trim(),sealed,price:sealed&&pv!==''?Math.round(+pv*100)/100:null,cover:$('fCover').value.trim()||null,notes:$('fNotes').value.trim()||null,updated_at:new Date().toISOString()};
+  $('saveBtn').disabled=true;
+  try{let saved;
+    if(EDIT){const {data,error}=await sb.from('games').update(row).eq('id',EDIT.id).select().single();if(error)throw error;saved=data;GAMES=GAMES.map(g=>g.id===saved.id?saved:g)}
+    else{const {data,error}=await sb.from('games').insert(row).select().single();if(error)throw error;saved=data;GAMES.push(saved)}
+    $('dlg').close();render();toast(EDIT?'Cambios guardados':`«${saved.title}» añadido`);
+    if(!saved.cover)autoCover(saved)}
+  catch(err){$('fErr').textContent='No se pudo guardar: '+err.message}
+  finally{$('saveBtn').disabled=false}});
+async function autoCover(g){const u=await findCover(g.title);if(!u)return;
+  const {data,error}=await sb.from('games').update({cover:u}).eq('id',g.id).is('cover',null).select().single();
+  if(!error&&data){GAMES=GAMES.map(x=>x.id===data.id?data:x);render()}}
+
+/* ---------- Delete with undo ---------- */
+async function remove(id){const g=GAMES.find(x=>x.id===id);if(!g)return;
+  const {error}=await sb.from('games').delete().eq('id',id);if(error){toast('No se pudo quitar: '+error.message);return}
+  GAMES=GAMES.filter(x=>x.id!==id);render();
+  toast(`«${g.title}» quitado`,async()=>{const {user_id,...rest}=g;const {data,error}=await sb.from('games').insert(rest).select().single();if(!error){GAMES.push(data);render()}})}
+function toast(msg,fn){$('toastT').textContent=msg;undo=fn||null;$('undoBtn').hidden=!fn;$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>{$('toast').classList.remove('on');undo=null},6000)}
+$('undoBtn').onclick=()=>{const f=undo;undo=null;$('toast').classList.remove('on');if(f)f()};
+
+start();
+</script>
+</body>
+</html>
