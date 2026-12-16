@@ -124,6 +124,16 @@ form.f{padding:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));g
 #cPrev img{width:100%;height:100%;object-fit:cover;display:block}
 .crow{display:flex;gap:8px;flex-wrap:wrap}.crow input{flex:1 1 200px}
 .hint{font-size:13px;color:var(--mute);margin:0}.hint.bad{color:var(--down)}
+/* Game suggestions under the title (Wikipedia + Wikidata) */
+#mBox{display:grid;gap:8px;margin-top:-4px}#mHint b{color:var(--ink);font-weight:600}
+.mlist{display:grid;gap:6px}
+.mrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:6px 12px 6px 6px;border-radius:14px;text-align:left;font-weight:400}
+.mrow img,.mrow .mth{width:40px;height:53px;object-fit:cover;border-radius:6px;background:rgb(0 0 0/.35);display:block}
+.mrow b{display:block;font-weight:600;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow::after{content:"";width:18px;height:18px;border-radius:50%;border:1.5px solid rgb(255 255 255/.3)}
+dialog .mrow[aria-pressed=true]{border-color:#fff;background:rgb(255 255 255/.14)}.mrow[aria-pressed=true]::after{border:5px solid #fff}
+.mrow.none{grid-template-columns:minmax(0,1fr) auto;min-height:44px;padding-left:14px;color:var(--mute)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgb(255 255 255/.2);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:8px}@keyframes sp{to{transform:rotate(360deg)}}
 .err{grid-column:1/-1;color:var(--down);font-size:14px;min-height:1em;margin:0}
 
 /* Toast + back to top */
@@ -196,7 +206,8 @@ body:has(#toast.on) #toTop{transform:translateY(-76px)}
 
 <dialog id="dlg"><form class="f" id="form" novalidate>
   <h2 id="dlgT" tabindex="-1" autofocus>Añadir juego</h2>
-  <label class="w">Título<input id="fTitle" required maxlength="200" autocomplete="off" placeholder="p. ej. The Legend of Zelda: Tears of the Kingdom"></label>
+  <label class="w">Título<div class="crow"><input id="fTitle" required maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escríbelo como quieras: fc27 switch 2, zelda tears…"><button type="button" id="findBtn" title="Buscar el juego y rellenar sus datos">Buscar</button></div></label>
+  <div class="w" id="mBox" hidden><p class="hint" id="mHint" aria-live="polite"></p><div class="mlist" id="mList"></div></div>
   <label>Consola<input id="fPlat" list="platList" autocomplete="off" placeholder="Elige o escribe"></label>
   <label>Género<input id="fGenre" list="genreList" autocomplete="off" placeholder="Elige o escribe"></label>
   <label class="chk w"><input type="checkbox" id="fSealed"><span>Sellado <small>(aparece también en «Sellados», con su precio)</small></span></label>
@@ -204,7 +215,7 @@ body:has(#toast.on) #toTop{transform:translateY(-76px)}
   <div class="coverrow">
     <div id="cPrev">Sin portada</div>
     <div style="display:grid;gap:6px">
-      <label>Portada (enlace a una imagen)<div class="crow"><input id="fCover" type="url" autocomplete="off" placeholder="Se busca sola si la dejas vacía"><button type="button" id="findBtn">Buscar</button></div></label>
+      <label>Portada (enlace a una imagen)<input id="fCover" type="url" autocomplete="off" placeholder="Se rellena sola al elegir el juego"></label>
       <p class="hint" id="cHint"></p>
     </div>
   </div>
@@ -321,18 +332,128 @@ $('addBtn').onclick=()=>openDlg(null);
 {const tt=$('toTop'),upd=()=>tt.classList.toggle('on',scrollY>600);addEventListener('scroll',upd,{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'})}
 
 /* ---------- Add / edit ---------- */
+// AUTO marks the fields that the game lookup filled (a new pick may replace them; what you typed yourself is never replaced).
+let SUG=[],SUGFOR='',PICK=-1,SEQ=0,AUTO={plat:false,genre:false,cover:false},sugT=0;
 function openDlg(g){EDIT=g||null;
   $('dlgT').textContent=g?'Editar juego':'Añadir juego';
   $('fTitle').value=g?.title||'';$('fPlat').value=g?.platform||'';$('fGenre').value=g?.genre||'';
   $('fSealed').checked=g?!!g.sealed:TAB==='sealed';$('fPrice').value=g?.price??'';$('fCover').value=g?.cover||'';$('fNotes').value=g?.notes||'';
   $('fErr').textContent='';$('cHint').textContent='';$('cHint').className='hint';$('delBtn').hidden=!g;syncSealed();preview();
+  SUG=[];SUGFOR='';PICK=-1;SEQ++;AUTO={plat:false,genre:false,cover:false};clearTimeout(sugT);$('mBox').hidden=true;$('mList').innerHTML='';
   $('dlg').showModal();if(!matchMedia('(pointer: coarse)').matches)$('fTitle').focus()}
 const syncSealed=()=>{$('priceL').hidden=!$('fSealed').checked};
 $('fSealed').onchange=syncSealed;
 $('cancelBtn').onclick=()=>$('dlg').close();
 $('delBtn').onclick=()=>{const id=EDIT&&EDIT.id;$('dlg').close();if(id)remove(id)};
 function preview(){const u=$('fCover').value.trim(),p=$('cPrev');p.innerHTML=u?`<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">`:'Sin portada';const i=p.querySelector('img');if(i)i.onerror=()=>{p.textContent='No se ve'}}
-$('fCover').oninput=preview;
+$('fCover').oninput=()=>{AUTO.cover=false;preview()};
+$('fPlat').oninput=()=>{AUTO.plat=false};$('fPlat').onchange=()=>{if($('fTitle').value.trim().length>=3&&!(EDIT&&$('fTitle').value.trim()===EDIT.title)){clearTimeout(sugT);runLookup(true)}};$('fGenre').oninput=()=>{AUTO.genre=false};
+
+/* Console written in the title: "fc27 switch 2" → Nintendo Switch 2. Longest names first. */
+const PALIAS=[
+  [/\b(?:nintendo\s*)?switch\s*2\b|\bnsw?2\b/i,'Nintendo Switch 2'],[/\b(?:nintendo\s*)?switch\b|\bnsw\b/i,'Nintendo Switch'],
+  [/\bps\s*5\b|\bplay\s*station\s*5\b|\bplay\s*5\b/i,'PlayStation 5'],[/\bps\s*4\b|\bplay\s*station\s*4\b|\bplay\s*4\b/i,'PlayStation 4'],
+  [/\bps\s*3\b|\bplay\s*station\s*3\b|\bplay\s*3\b/i,'PlayStation 3'],[/\bps\s*2\b|\bplay\s*station\s*2\b|\bplay\s*2\b/i,'PlayStation 2'],
+  [/\bps\s*vita\b|\bvita\b/i,'PS Vita'],[/\bpsp\b/i,'PSP'],[/\bps\s*1\b|\bpsx\b|\bps\s*one\b|\bplay\s*station\b|\bplay\s*1\b/i,'PlayStation'],
+  [/\bwii\s*u\b/i,'Wii U'],[/\bwii\b/i,'Wii'],[/\bgame\s*cube\b|\bngc\b/i,'GameCube'],[/\bn\s*64\b|\bnintendo\s*64\b/i,'Nintendo 64'],
+  [/\bsnes\b|\bsuper\s*nintendo\b|\bsuper\s*nes\b/i,'Super Nintendo'],[/\bnes\b/i,'NES'],
+  [/\bgbc\b|\bgame\s*boy\s*colou?r\b/i,'Game Boy Color'],[/\bgba\b|\bgame\s*boy\s*advance\b/i,'Game Boy Advance'],[/\bgame\s*boy\b|\bgb\b/i,'Game Boy'],
+  [/\b(?:new\s*)?[23]ds\b/i,'Nintendo 3DS'],[/\bn?ds\b|\bnintendo\s*ds\b/i,'Nintendo DS'],
+  [/\bxbox\s*series(?:\s*[xs](?:\s*\|?\s*s)?)?\b|\bxsx\b|\bseries\s*[xs]\b/i,'Xbox Series X|S'],[/\bxbox\s*one\b|\bxb1\b/i,'Xbox One'],
+  [/\bxbox\s*360\b|\bx360\b/i,'Xbox 360'],[/\bxbox\b/i,'Xbox'],
+  [/\bmega\s*drive\b|\bgenesis\b/i,'Mega Drive'],[/\bmaster\s*system\b/i,'Master System'],[/\bsaturn\b/i,'Saturn'],[/\bdreamcast\b/i,'Dreamcast'],
+  [/\bgame\s*gear\b/i,'Game Gear'],[/\bpc\b|\bsteam\b/i,'PC']];
+const findPlat=t=>{for(const [re,p] of PALIAS)if(re.test(t))return p;return ''};
+/* Short names people use */
+const ABBR={gta:'grand theft auto',cod:'call of duty',botw:'breath of the wild',totk:'tears of the kingdom',tlou:'the last of us',rdr:'red dead redemption',rdr2:'red dead redemption 2',gow:'god of war',mgs:'metal gear solid',ff:'final fantasy',kh:'kingdom hearts',nfs:'need for speed',pes:'pro evolution soccer',smb:'super mario bros',acnh:'animal crossing new horizons',mk8:'mario kart 8',sa:'san andreas',vc:'vice city',ssbu:'super smash bros ultimate',bf:'battlefield'};
+const queryOf=t=>t.replace(/([a-z])(\d)/gi,'$1 $2').split(/\s+/).map(w=>ABBR[w.toLowerCase()]||w).join(' ').trim();
+/* Wikidata genres → the genres of the list (the first genre Wikidata gives that we know wins) */
+const GMAP=[[/role-playing|\brpg\b/,'Rol (RPG)'],[/metroidvania/,'Metroidvania'],[/roguelike|roguelite/,'Roguelike'],[/fighting/,'Lucha'],[/racing|kart/,'Carreras'],
+  [/sport|football|soccer|basketball|tennis|golf|hockey|baseball|skateboard|wrestling|boxing|olympic/,'Deportes'],[/action-adventure|action adventure/,'Acción-aventura'],
+  [/stealth/,'Sigilo'],[/horror/,'Terror'],[/shooter|shoot 'em up/,'Shooter'],[/platform/,'Plataformas'],[/strateg|tactic|\b4x\b|tower defense/,'Estrategia'],
+  [/puzzle/,'Puzle'],[/simulat|life sim|farming|city-building|management/,'Simulación'],[/party/,'Party'],[/rhythm|music/,'Musical'],[/visual novel/,'Visual novel'],
+  [/compilation/,'Recopilatorio'],[/open world|sandbox/,'Mundo abierto'],[/adventure/,'Aventura'],[/action|hack and slash|beat 'em up|arcade/,'Acción']];
+const genreOf=labels=>{const xs=labels.map(l=>(l||'').toLowerCase());for(const [re,g] of GMAP)if(xs.some(x=>re.test(x)))return g;return ''};
+
+const WAPI='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&';
+const getJ=async u=>{try{const r=await fetch(u);return r.ok?await r.json():{}}catch{return{}}};
+const NOTGAME=/series|franchise|character|protagonist|antagonist|developer|publisher|company|console|handheld|soundtrack|award|engine|studio|list of|film|expansion|downloadable|peripheral|controller|accessory|mod\b/i;
+// English Wikipedia articles about one game, with box art, Wikidata id and year
+async function wikiGames(titles){
+  if(!titles.length)return[];
+  const j=await getJ(WAPI+'redirects=1&prop=pageimages|description|pageprops&ppprop=wikibase_item&piprop=thumbnail&pilicense=any&pithumbsize=500&titles='+encodeURIComponent(titles.slice(0,20).join('|')));
+  const pages=Object.values(j.query?.pages||{}),norm=s=>(s||'').toLowerCase();
+  // keep the search order (titles may have been redirected)
+  const red={};for(const r of [...(j.query?.normalized||[]),...(j.query?.redirects||[])])red[r.to]=r.from;
+  const pos=p=>{let t=p.title,i=titles.indexOf(t);for(let k=0;i<0&&red[t]&&k<3;k++){t=red[t];i=titles.indexOf(t)}return i<0?99:i};
+  return pages.filter(p=>/video game|videogame/i.test(p.description||'')&&!NOTGAME.test(p.description)).sort((a,b)=>pos(a)-pos(b)).map(p=>{const s=p.thumbnail?.source||'';
+    return {wiki:p.title,name:p.title.replace(/\s*\([^)]*\)\s*$/,''),year:(p.description.match(/\b(19|20)\d\d\b/)||p.title.match(/\b(19|20)\d\d\b/)||[''])[0],qid:p.pageprops?.wikibase_item,
+      cover:/upload\.wikimedia\.org\/wikipedia\/en\//.test(s)&&!/\.svg/i.test(s)?s.replace(/\?.*$/,''):null}})}
+const searchTitles=async q=>{const j=await getJ(WAPI+'list=search&srlimit=10&srprop=&srinfo=suggestion&srsearch='+encodeURIComponent(q));return {titles:(j.query?.search||[]).map(s=>s.title),sugg:j.query?.searchinfo?.suggestion}};
+const SCACHE=new Map();
+const ROMAN={ii:'2',iii:'3',iv:'4',v:'5',vi:'6',vii:'7',viii:'8',ix:'9',x:'10',xi:'11',xii:'12',xiii:'13',xiv:'14',xv:'15',xvi:'16'};
+const STOP=new Set(['the','of','and','a','an','de','del','la','el','los','las','y','video','game','videojuego','edition','edicion']);
+const toks=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/([a-z])(\d)/g,'$1 $2').replace(/[^a-z0-9]+/g,' ').trim().split(' ').map(w=>ROMAN[w]||w).filter(w=>w&&!STOP.has(w));
+// Share of the words you typed (console words left out) found in the game's name
+const score=(g,words)=>{if(!words.length)return 0;const have=new Set([...toks(g.wiki),...toks(g.name)]);return words.filter(w=>have.has(w)).length/words.length};
+async function wikidata(games){
+  const ids=games.map(g=>g.qid).filter(Boolean);if(!ids.length)return;
+  const w=await getJ('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=labels|claims&languages=es|en&ids='+ids.slice(0,50).join('|'));
+  const ent=id=>w.entities?.[id]||Object.values(w.entities||{}).find(e=>e.id===id);
+  const gids=new Set();for(const g of games){const e=ent(g.qid);g.gids=(e?.claims?.P136||[]).map(c=>c.mainsnak?.datavalue?.value?.id).filter(Boolean);g.gids.forEach(x=>gids.add(x));
+    const es=e?.labels?.es?.value;if(es&&!/^Q\d+$/.test(es))g.name=es}
+  if(gids.size){const L=await getJ('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=labels&languages=en&ids='+[...gids].slice(0,50).join('|'));
+    const lab=id=>(L.entities?.[id]||Object.values(L.entities||{}).find(e=>e.id===id))?.labels?.en?.value;
+    for(const g of games)g.genre=genreOf(g.gids.map(lab))}}
+const ERA={'PlayStation 5':[2020,2099],'PlayStation 4':[2013,2024],'PlayStation 3':[2006,2017],'PlayStation 2':[2000,2013],'PlayStation':[1994,2005],'PSP':[2004,2014],'PS Vita':[2011,2019],
+  'Nintendo Switch 2':[2025,2099],'Nintendo Switch':[2017,2026],'Wii U':[2012,2017],'Wii':[2006,2013],'GameCube':[2001,2007],'Nintendo 64':[1996,2002],'Super Nintendo':[1990,1999],'NES':[1983,1995],
+  'Game Boy':[1989,2001],'Game Boy Color':[1998,2003],'Game Boy Advance':[2001,2008],'Nintendo DS':[2004,2014],'Nintendo 3DS':[2011,2020],
+  'Xbox Series X|S':[2020,2099],'Xbox One':[2013,2024],'Xbox 360':[2005,2016],'Xbox':[2001,2008],'Mega Drive':[1988,1998],'Master System':[1985,1996],'Saturn':[1994,2000],'Dreamcast':[1998,2002],'Game Gear':[1990,1997]};
+const eraFit=(g,plat)=>{const e=ERA[plat];if(!e)return 1;if(!g.year)return .5;return +g.year>=e[0]&&+g.year<=e[1]?1:0};
+async function lookup(text){
+  // Console written short (ps3, n64) → its full name, which is what the articles say; the words that are not the console are what must match
+  let q=queryOf(text),bare=q;for(const [re,p] of PALIAS)if(re.test(q)){q=q.replace(re,' '+p+' ');bare=bare.replace(re,' ');break}
+  q=q.replace(/\s+/g,' ').trim();const words=toks(bare);
+  if(SCACHE.has(q))return SCACHE.get(q);
+  // 1) English Wikipedia (the console words in: they tell a remake from the original); 2) its spelling suggestion
+  let {titles,sugg}=await searchTitles(q+' video game');let games=await wikiGames(titles);
+  if(sugg&&(!games.length||!games.some(g=>score(g,words)>=.5)))games=games.concat(await wikiGames((await searchTitles(sugg)).titles));
+  games=games.slice(0,8);await wikidata(games);
+  // 3) Name in Spanish (Pokémon Escarlata…): Spanish Wikipedia → its English article
+  if(!games.some(g=>score(g,words)>=.6)){
+    const e=await getJ('https://es.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&prop=langlinks&lllang=en&gsrsearch='+encodeURIComponent(q+' videojuego'));
+    const en=Object.values(e.query?.pages||{}).sort((a,b)=>a.index-b.index).map(p=>p.langlinks?.[0]?.['*']).filter(Boolean);
+    const more=(await wikiGames(en)).filter(m=>!games.some(g=>g.wiki===m.wiki));await wikidata(more);games=more.concat(games)}
+  // Best match first; ties keep Wikipedia's order (stable sort)
+  const plat=findPlat(q);
+  games=games.map((g,i)=>({...g,s:score(g,words),e:eraFit(g,plat),i})).sort((a,b)=>b.s-a.s||b.e-a.e||a.i-b.i).slice(0,4);
+  SCACHE.set(q,games);return games}
+
+function showSug(typed){
+  const h=$('mHint');$('mBox').hidden=false;
+  if(!SUG.length){h.className='hint';h.innerHTML='No lo encuentro en Wikipedia: se guardará tal como lo has escrito.';$('mList').innerHTML='';return}
+  h.className='hint';h.innerHTML=PICK>=0?`Se guardará como <b>${esc(SUG[PICK].name)}</b>. ¿No es este? Elige otro:`:'Se guardará tal como lo has escrito.';
+  $('mList').innerHTML=SUG.map((s,i)=>`<button type="button" class="mrow" data-i="${i}" aria-pressed="${i===PICK}">${s.cover?`<img src="${esc(s.cover)}" alt="" referrerpolicy="no-referrer">`:'<span class="mth"></span>'}<span><b>${esc(s.name)}</b><small>${[s.year,s.genre].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></span></button>`).join('')+
+    `<button type="button" class="mrow none" data-i="-1" aria-pressed="${PICK<0}"><span>Ninguno: dejar «${esc(typed)}»</span></button>`}
+function applyPick(){
+  const s=SUG[PICK],put=(k,id,v)=>{if(!$(id).value.trim()||AUTO[k]){$(id).value=v||'';AUTO[k]=!!v}};
+  if(s){put('genre','fGenre',s.genre);put('cover','fCover',s.cover)}
+  else{for(const [k,id] of [['genre','fGenre'],['cover','fCover']])if(AUTO[k]){$(id).value='';AUTO[k]=false}}
+  preview()}
+async function runLookup(force){
+  const typed=$('fTitle').value.trim(),seq=++SEQ;
+  // The console written in the title fills «Consola»
+  const p=findPlat(typed);if(p&&(!$('fPlat').value.trim()||AUTO.plat)){$('fPlat').value=p;AUTO.plat=true}
+  if(typed.length<3){$('mBox').hidden=true;SUG=[];PICK=-1;applyPick();return}
+  if(EDIT&&!force&&typed===EDIT.title)return;
+  $('mBox').hidden=false;$('mHint').className='hint';$('mHint').innerHTML='<span class="spin"></span>Buscando el juego…';
+  // The console chosen in «Consola» helps too (Ocarina of Time on Switch 2 is the 2026 remake, not the N64 one)
+  const pf=$('fPlat').value.trim(),q=typed+(pf&&!findPlat(typed)?' '+pf:'');
+  const games=await lookup(q);if(seq!==SEQ)return;
+  SUG=games;SUGFOR=typed;PICK=games.length?0:-1;showSug(typed);applyPick()}
+$('fTitle').addEventListener('input',()=>{clearTimeout(sugT);sugT=setTimeout(()=>runLookup(false),650)});
+$('findBtn').onclick=()=>{clearTimeout(sugT);runLookup(true)};
+$('mList').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;PICK=+b.dataset.i;showSug($('fTitle').value.trim());applyPick()};
 // Cover search on Wikipedia (free, no key): the main picture of the game's article is usually its box art.
 // Only pictures uploaded to English Wikipedia itself count: those are the non-free box arts (Commons has photos of consoles, logos…).
 async function findCover(title){
@@ -355,12 +476,13 @@ async function findCover(title){
     if(en){const hit=(await pages('titles='+encodeURIComponent(en))).find(img);if(hit)return img(hit)}}catch{}
   if(se[0]&&img(se[0]))return img(se[0]);
   return null}
-$('findBtn').onclick=async()=>{const t=$('fTitle').value.trim(),h=$('cHint');if(!t){h.className='hint bad';h.textContent='Escribe primero el título.';return}
-  $('findBtn').disabled=true;h.className='hint';h.textContent='Buscando portada…';
-  const u=await findCover(t);$('findBtn').disabled=false;
-  if(u){$('fCover').value=u;preview();h.textContent='Portada encontrada en Wikipedia. Si no es la buena, pega otro enlace.'}else{h.className='hint bad';h.textContent='No se ha encontrado. Pega el enlace de una imagen.'}};
 $('form').addEventListener('submit',async e=>{e.preventDefault();
-  const title=$('fTitle').value.trim();if(!title){$('fErr').textContent='Falta el título.';$('fTitle').focus();return}
+  const typed=$('fTitle').value.trim();if(!typed){$('fErr').textContent='Falta el título.';$('fTitle').focus();return}
+  $('saveBtn').disabled=true;
+  // Saved before the lookup finished: look the game up now, so the name is corrected anyway
+  if(typed.length>=3&&SUGFOR!==typed&&!(EDIT&&typed===EDIT.title)){clearTimeout(sugT);await runLookup(true)}
+  $('saveBtn').disabled=false;
+  const title=PICK>=0&&SUG[PICK]?SUG[PICK].name:typed;
   const sealed=$('fSealed').checked,pv=$('fPrice').value.trim();
   if(sealed&&pv&&!(+pv>=0)){$('fErr').textContent='El precio no es válido.';return}
   const row={title,platform:$('fPlat').value.trim(),genre:$('fGenre').value.trim(),sealed,price:sealed&&pv!==''?Math.round(+pv*100)/100:null,cover:$('fCover').value.trim()||null,notes:$('fNotes').value.trim()||null,updated_at:new Date().toISOString()};
