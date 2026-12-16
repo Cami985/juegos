@@ -141,7 +141,9 @@ body:has(#toast.on) #toTop{transform:translateY(-76px)}
 .lbox .sub{margin:0 0 26px;font-size:13px}
 #loginForm{display:grid;gap:14px;padding:22px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgb(255 255 255/.025),transparent 60%),var(--card)}
 #loginForm label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
-#loginMsg{min-height:1.2em;margin:0;font-size:14px;color:var(--mute)}#loginMsg.bad{color:var(--down)}
+#loginMsg{min-height:1.2em;margin:0;font-size:14px;color:var(--mute)}#loginMsg.bad{color:var(--down)}#loginMsg.ok{color:var(--up)}
+#loginForm h2{font-size:22px;margin:0}#loginForm small{font-size:13px;font-weight:400}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.lrow .lnk{color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:0 4px}
 .lmode>:not(#landing,script){display:none!important}body:not(.lmode)>#landing{display:none}
 
 @media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr);gap:20px}.stage{height:250px}.fan .fc{width:120px;margin-left:-60px}.fan .fc.l{transform:rotate(-9deg) translateX(-50%)}.fan .fc.r{transform:rotate(9deg) translateX(50%)}.tag{max-width:none}.acct{top:10px}}
@@ -153,12 +155,13 @@ body:has(#toast.on) #toTop{transform:translateY(-76px)}
 <section id="landing"><div class="lbox">
   <span class="rbtag">Consolas · Inventario personal</span>
   <h1>Juegos</h1>
-  <p class="sub">Inventario privado. Entra con tu cuenta (la misma que en la web de cartas).</p>
+  <p class="sub">Inventario privado: cada cuenta solo ve sus propios juegos. Si ya tienes cuenta en la web de cartas, es la misma.</p>
   <form id="loginForm">
+    <h2 id="lTitle">Entrar</h2>
     <label>Email<input id="lEmail" type="email" autocomplete="email" required></label>
-    <label>Contraseña<input id="lPass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <label>Contraseña<input id="lPass" type="password" autocomplete="current-password" minlength="6" required><small id="lHint" hidden>Mínimo 6 caracteres.</small></label>
     <p id="loginMsg" role="status"></p>
-    <button class="pri" id="lGo">Entrar</button>
+    <div class="lrow"><button type="button" class="lnk" id="lMode">Crear cuenta nueva</button><button class="pri" id="lGo">Entrar</button></div>
   </form>
 </div></section>
 
@@ -231,9 +234,20 @@ async function start(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){document.body.classList.add('lmode');$('lEmail').focus();return}
   USER=session.user;document.body.classList.remove('lmode');$('acctWho').textContent=USER.email||'';load()}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('loginMsg');$('lGo').disabled=true;m.className='';m.textContent='Entrando…';
-  try{const {error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});if(error)throw error;m.textContent='';start()}
-  catch(err){m.className='bad';m.textContent=/Invalid login/i.test(err.message)?'Email o contraseña incorrectos.':/confirm/i.test(err.message)?'Confirma primero tu email.':'No se pudo: '+err.message}
+let SIGNUP=false;
+const setMode=v=>{SIGNUP=v;$('lTitle').textContent=$('lGo').textContent=v?'Crear cuenta':'Entrar';$('lMode').textContent=v?'Ya tengo cuenta':'Crear cuenta nueva';
+  $('lPass').autocomplete=v?'new-password':'current-password';$('lHint').hidden=!v;$('loginMsg').textContent='';$('loginMsg').className=''};
+$('lMode').onclick=()=>setMode(!SIGNUP);
+if(location.hash.includes('registro'))setMode(true);
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const m=$('loginMsg'),email=$('lEmail').value.trim(),password=$('lPass').value;
+  if(password.length<6){m.className='bad';m.textContent='La contraseña necesita al menos 6 caracteres.';return}
+  $('lGo').disabled=true;m.className='';m.textContent=SIGNUP?'Creando la cuenta…':'Entrando…';
+  try{
+    if(SIGNUP){const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+      if(!data.session){m.className='ok';m.textContent='Te hemos enviado un email: pulsa el enlace para confirmar la cuenta y luego entra aquí.';setTimeout(()=>{SIGNUP&&setMode(false);m.className='ok';m.textContent='Cuando confirmes el email, entra con tu cuenta.'},8000);return}}
+    else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
+    m.textContent='';start()}
+  catch(err){m.className='bad';m.textContent=/rate limit/i.test(err.message)?'Ahora mismo no se pueden enviar más emails de confirmación. Prueba de nuevo dentro de una hora.':/Invalid login/i.test(err.message)?'Email o contraseña incorrectos.':/confirm/i.test(err.message)?'Confirma primero tu email con el enlace que te enviamos.':/already/i.test(err.message)?'Ya existe una cuenta con ese email: entra con ella.':'No se pudo: '+err.message}
   finally{$('lGo').disabled=false}});
 $('outBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
 
