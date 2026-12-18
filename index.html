@@ -148,6 +148,7 @@ main.band{background:var(--bg2)}
 .tile .tn{font-size:15px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .meta{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .acts{display:flex;gap:2px;margin-left:-6px}
+.edp{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 10px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:4px;margin:3px 0 1px;color:var(--acc-ink);background:linear-gradient(135deg,var(--acc),var(--acc2))}.snm{display:flex;align-items:center}.snt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.snm .edp,.snm .pill{flex:none}.snm .edp{margin:0 0 0 8px;max-width:45%}
 .pill{display:inline-block;font:400 9px/1 var(--pix);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:4px;padding:4px 6px 3px;margin-left:8px;color:var(--acc);vertical-align:2px}
 
 /* Steam-style list: dense rows, icon, name, console chip, genre */
@@ -379,6 +380,9 @@ const groupKey=g=>SORT==='genre'?(isCon(g)?'Consolas':g.genre||'Sin género'):(n
 const sumPrice=a=>a.reduce((s,g)=>s+(+g.price||0),0);
 
 /* ---------- Render ---------- */
+// «Name — Edición X»: the name, and the edition shown apart as a sticker
+const splitEd=t=>{const m=(t||'').match(/^(.*\S)\s+—\s+(Edici[oó]n\s+.+)$/);return m?{name:m[1],ed:m[2]}:{name:t||'',ed:''}};
+const edPill=g=>{const e=splitEd(g.title).ed;return e?`<span class="edp">${esc(e.replace(/^Edici[oó]n\s+/i,''))}</span>`:''};
 let NUM=new Map();const no=g=>'N.º '+String(NUM.get(g.id)||0).padStart(3,'0');
 function render(){
   NUM=new Map([...GAMES].sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||'')).map((g,i)=>[g.id,i+1]));
@@ -471,10 +475,10 @@ function shops(g){const q=isCon(g)?g.title:[g.title,normPlat(g.platform)].filter
     ['Wallapop','https://es.wallapop.com/app/search?keywords='+u(q),'','Segunda mano en España']];
   return `<details class="shops"><summary title="Dónde ver su precio" aria-label="Dónde ver su precio">${cart}</summary><div class="menu">${L.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener"><div>${esc(x[0])}<small>${esc(x[3])}</small></div><span>${esc(x[2])}</span></a>`).join('')}${g.est_at?`<div class="na">Estimado actualizado el ${new Date(g.est_at).toLocaleDateString('es-ES')}</div>`:''}</div></details>`}
 const estLine=g=>g.est_price!=null?`<div class="est">≈ <b>${eur.format(g.est_price)}</b> · eBay</div>`:'';
-function grid(a){return `<div class="grid">${a.map(g=>`<div class="tile"><button type="button" class="pic${g.platform?' hb':''}${isCon(g)?' con':''}" data-z="${g.id}" aria-label="Ver ${esc(g.title)} en grande">${band(g.platform)}${cover(g)}${TAB!=='sealed'&&g.sealed?'<span class="seal">Sellado</span>':''}${TAB==='sealed'?(g.price!=null?`<span class="badge">${eur.format(g.price)}</span>`:'<span class="badge none">Sin precio</span>'):''}</button><span class="shelf" aria-hidden="true"></span><span class="no">${no(g)}</span><div class="tn" title="${esc(g.title)}">${esc(g.title)}</div><div class="meta">${esc(metaOf(g)||'—')}</div>${TAB==='sealed'?estLine(g):''}<div class="acts">${shops(g)}${acts(g)}</div></div>`).join('')}</div>`}
+function grid(a){return `<div class="grid">${a.map(g=>`<div class="tile"><button type="button" class="pic${g.platform?' hb':''}${isCon(g)?' con':''}" data-z="${g.id}" aria-label="Ver ${esc(g.title)} en grande">${band(g.platform)}${cover(g)}${TAB!=='sealed'&&g.sealed?'<span class="seal">Sellado</span>':''}${TAB==='sealed'?(g.price!=null?`<span class="badge">${eur.format(g.price)}</span>`:'<span class="badge none">Sin precio</span>'):''}</button><span class="shelf" aria-hidden="true"></span><span class="no">${no(g)}</span><div class="tn" title="${esc(g.title)}">${esc(splitEd(g.title).name)}</div>${edPill(g)}<div class="meta">${esc(metaOf(g)||'—')}</div>${TAB==='sealed'?estLine(g):''}<div class="acts">${shops(g)}${acts(g)}</div></div>`).join('')}</div>`}
 function table(a,head){const s=TAB==='sealed',c=s?' s':'';
   return `<div class="slist" role="list">${head?`<div class="shead${c}" aria-hidden="true"><span></span><span>N.º</span><span>Nombre</span><span>Consola</span><span>${s?'Precio':'Género'}</span><span></span></div>`:''}${a.map(g=>{const p=normPlat(g.platform),cb=p?CBAND[p]||['#2a2a30','#f2f2f4']:null;
-    return `<div class="srow${c}" role="listitem"><button type="button" class="sic${isCon(g)?' con':''}" data-z="${g.id}" aria-label="Ver ${esc(g.title)} en grande">${g.cover?`<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="ph">${esc((g.title||'?')[0])}</span>`}</button><span class="sno">${String(NUM.get(g.id)||0).padStart(3,'0')}</span><button type="button" class="snm" data-z="${g.id}" title="${esc(g.title)}">${esc(g.title)}${!s&&g.sealed?'<span class="pill">Sellado</span>':''}${isCon(g)?'<span class="pill">Consola</span>':''}</button>${cb?`<span class="schip" style="--b:${cb[0]};--t:${cb[1]}">${esc(p)}</span>`:'<span class="sgen">—</span>'}${s?`<span class="spr">${g.price!=null?eur.format(g.price):'<span class="meta">Sin precio</span>'}${estLine(g)}</span>`:`<span class="sgen">${esc(isCon(g)?'':g.genre||'—')}</span>`}<div class="acts">${shops(g)}${acts(g)}</div></div>`}).join('')}</div>`}
+    return `<div class="srow${c}" role="listitem"><button type="button" class="sic${isCon(g)?' con':''}" data-z="${g.id}" aria-label="Ver ${esc(g.title)} en grande">${g.cover?`<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="ph">${esc((g.title||'?')[0])}</span>`}</button><span class="sno">${String(NUM.get(g.id)||0).padStart(3,'0')}</span><button type="button" class="snm" data-z="${g.id}" title="${esc(g.title)}"><span class="snt">${esc(splitEd(g.title).name)}</span>${edPill(g)}${!s&&g.sealed?'<span class="pill">Sellado</span>':''}${isCon(g)?'<span class="pill">Consola</span>':''}</button>${cb?`<span class="schip" style="--b:${cb[0]};--t:${cb[1]}">${esc(p)}</span>`:'<span class="sgen">—</span>'}${s?`<span class="spr">${g.price!=null?eur.format(g.price):'<span class="meta">Sin precio</span>'}${estLine(g)}</span>`:`<span class="sgen">${esc(isCon(g)?'':g.genre||'—')}</span>`}<div class="acts">${shops(g)}${acts(g)}</div></div>`}).join('')}</div>`}
 function renderFan(sealed){
   // Sellados: the three most valuable. Otherwise: the three most recently added with a cover.
   const pick=TAB==='sealed'?[...sealed].sort((a,b)=>(+b.price||0)-(+a.price||0)).slice(0,3):[...(TAB==='consoles'?GAMES.filter(isCon):TAB==='games'?GAMES.filter(g=>!isCon(g)):GAMES)].filter(g=>g.cover).sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,3);
@@ -558,6 +562,15 @@ const GMAP=[[/role-playing|\brpg\b/,'Rol (RPG)'],[/metroidvania/,'Metroidvania']
   [/compilation/,'Recopilatorio'],[/open world|sandbox/,'Mundo abierto'],[/adventure/,'Aventura'],[/action|hack and slash|beat 'em up|arcade/,'Acción']];
 const genreOf=labels=>{const xs=labels.map(l=>(l||'').toLowerCase());for(const [re,g] of GMAP)if(xs.some(x=>re.test(x)))return g;return ''};
 
+/* Editions (collector's, special, limited…): Wikipedia only has the game, so the edition is left out of the search and added back to the name */
+const EDS=[[/\b(?:de\s+)?coleccionista\b|\bcollector'?s?\b/i,'Edición Coleccionista'],[/\b(?:de\s+)?lanzamiento\b|\blaunch\b|\bday\s*(?:one|1)\b/i,'Edición Day One'],
+  [/\bespecial\b|\bspecial\b/i,'Edición Especial'],[/\blimitada\b|\blimited\b/i,'Edición Limitada'],[/\bdeluxe\b|\bdelux\b/i,'Edición Deluxe'],[/\bpremium\b/i,'Edición Premium'],
+  [/\bsteel\s*book\b/i,'Edición Steelbook'],[/\bgoty\b|\bgame\s+of\s+the\s+year\b|\bjuego\s+del\s+a[nñ]o\b/i,'Edición GOTY'],[/\bdefinitiv[ae]\b|\bdefinitive\b/i,'Edición Definitiva'],
+  [/\bultimate\b/i,'Edición Ultimate'],[/\bgold\b|\boro\b/i,'Edición Gold'],[/\bcomplet[ae]\b/i,'Edición Completa'],[/\bsignature\b/i,'Edición Signature'],[/\baniversario\b|\banniversary\b/i,'Edición Aniversario'],[/\blegendaria\b|\blegendary\b/i,'Edición Legendaria']];
+const EDWORD=/\b(?:edici[oó]n|edition)\b|\bed\.(?=\s|$)/i;
+const edition=t=>{let ed='',rest=t||'';for(const [re,l] of EDS)if(re.test(rest)){ed=ed||l;rest=rest.replace(new RegExp(re.source,'gi'),' ')}
+  if(ed||EDWORD.test(rest)&&!ed)rest=rest.replace(new RegExp(EDWORD.source,'gi'),' ');return {ed,rest:rest.replace(/\s*[-–—:]\s*$/,'').replace(/\s+/g,' ').trim()}};
+const withEd=(name,ed)=>ed&&!edition(name).ed?name+' — '+ed:name;
 const WAPI='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&';
 const getJ=async u=>{try{const r=await fetch(u);return r.ok?await r.json():{}}catch{return{}}};
 const NOTGAME=/series|franchise|character|protagonist|antagonist|developer|publisher|company|console|handheld|soundtrack|award|engine|studio|list of|film|expansion|downloadable|peripheral|controller|accessory|mod\b/i;
@@ -655,7 +668,13 @@ async function runLookup(force){
   $('mBox').hidden=false;$('mHint').className='hint';$('mHint').innerHTML=`<span class="spin"></span>Buscando ${KIND==='console'?'la consola':'el juego'}…`;
   // The console chosen in «Consola» helps too (Ocarina of Time on Switch 2 is the 2026 remake, not the N64 one)
   const pf=$('fPlat').value.trim(),q=typed+(pf&&!findPlat(typed)?' '+pf:'');
-  const games=KIND==='console'?await lookupConsole(typed):await lookup(q);if(seq!==SEQ)return;
+  const {ed,rest}=edition(q),base=rest.length>=2?rest:q;
+  // With an edition: first as typed (Mario Kart 8 Deluxe, Pokémon Gold are games of their own); if no game carries that edition, without it, and the edition goes after the name
+  let games;
+  if(KIND==='console')games=(await lookupConsole(edition(typed).rest||typed)).map(g=>({...g,name:withEd(g.name,ed)}));
+  else{const full=await lookup(q),own=ed?full.filter(g=>edition(g.name).ed===ed&&g.s>=.5):full;
+    games=own.length?own:(await lookup(base)).map(g=>({...g,name:withEd(g.name,ed)}))}
+  if(seq!==SEQ)return;
   SUG=games;SUGFOR=typed;PICK=games.length?0:-1;showSug(typed);applyPick()}
 $('fTitle').addEventListener('input',()=>{clearTimeout(sugT);sugT=setTimeout(()=>runLookup(false),650)});
 $('findBtn').onclick=()=>{clearTimeout(sugT);runLookup(true)};
