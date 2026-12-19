@@ -1,0 +1,16 @@
+# Instrucciones para Claude Code
+
+Web de juegos de la misma persona dueña que la web de cartas (`Cami985/tcg`, que tiene la guía completa en `AGENTS.md`); comparte con ella el proyecto de Supabase y las cuentas. Habla siempre en **español**, también en commits y pull requests; la persona dueña no es técnica y suele trabajar desde el móvil. Trabaja en una rama y abre una pull request.
+
+## Equipo de modelos (Claude Code)
+
+En las sesiones de Claude Code, el trabajo se reparte entre tres modelos:
+
+- **Opus** (la sesión principal) **piensa**: entiende la petición, planifica, reparte el trabajo y revisa el resultado.
+- **Haiku** (subagente `lector`, en `.claude/agents/lector.md`) **lee el proyecto**: úsalo para explorar, localizar código
+  y comprobar cambios, en vez de leer archivos grandes desde la sesión principal. Lanza varios en paralelo si las preguntas son independientes.
+- **Sonnet** (subagente `programador`, en `.claude/agents/programador.md`) **escribe el código**: delega en él los cambios con
+  instrucciones autocontenidas (archivos, cambios exactos, cómo comprobarlo). Si son varias partes en archivos distintos, varios en paralelo.
+
+Flujo: explorar con `lector` → planificar → implementar con `programador` → revisar (Opus) → rama y pull request.
+Para cambios muy pequeños (una línea, un texto) no hace falta delegar.
