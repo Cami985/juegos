@@ -732,7 +732,11 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();
     else{const {data,error}=await sb.from('games').insert(row).select().single();if(error)throw error;saved=data;GAMES.push(saved)}
     $('dlg').close();render();toast(EDIT?'Cambios guardados':`«${saved.title}» ${con?'añadida':'añadido'}`);
     if(!saved.cover)autoCover(saved)}
-  catch(err){$('fErr').textContent='No se pudo guardar: '+err.message}
+  catch(err){console.error(err);const m=String(err&&err.message||'');
+    // Limits of supabase/limites.sql
+    $('fErr').textContent=/games_text_limits/.test(m)?'No se pudo guardar: la foto, las notas, la consola o el género son demasiado largos.':
+      /límite de 2\.000/.test(m)?'Has llegado al máximo de 2.000 juegos. Quita alguno para añadir otro.':
+      /límite de espacio/.test(m)?'Has llegado al máximo de espacio para fotos. Quita la foto de algún juego, o pon el enlace de una imagen en vez de subirla.':'No se pudo guardar: '+m}
   finally{$('saveBtn').disabled=false}});
 async function autoCover(g){const u=isCon(g)?(await lookupConsole(g.title))[0]?.cover:await findCover(splitEd(g.title).name);if(!u)return;
   const {data,error}=await sb.from('games').update({cover:u}).eq('id',g.id).is('cover',null).select().single();
