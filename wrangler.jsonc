@@ -1,0 +1,7 @@
+{
+  // Cloudflare (Workers Static Assets): publica los archivos de la web tal cual, sin compilar.
+  // Qué archivos se publican: .assetsignore.
+  "name": "juegos",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
