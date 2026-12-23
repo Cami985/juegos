@@ -1,0 +1,6 @@
+# Lo que Cloudflare NO publica: todo, salvo los archivos de la web (los que empiezan por «!»).
+# Si añades un archivo nuevo que la web necesita, añádelo aquí.
+/*
+!/index.html
+!/config.js
+!/vendor

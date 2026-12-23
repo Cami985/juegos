@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .claude/*
 !.claude/agents/
+# Archivos que genera el programa de Cloudflare al probar en local
+.wrangler/
