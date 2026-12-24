@@ -3,7 +3,7 @@
 Inventario personal de juegos de consola. Privado: cada cuenta solo ve sus propios juegos. Se puede entrar o crear una cuenta nueva (es la misma cuenta que en la web de cartas).
 
 - **Web:** Cloudflare (`index.html`, publicada desde `main`), en https://juegos.tcgtracker.es/.
-- **Datos:** la misma Supabase que la web de cartas (`Cami985/tcg`), en una tabla propia `games`
+- **Datos:** la misma Supabase que la web de cartas (`Cartuka/tcg`), en una tabla propia `games`
   (tabla y reglas de seguridad en `supabase/juegos.sql`). Cada usuario solo ve y cambia sus propios juegos.
 - **Límites por usuario** (`supabase/limites.sql`): 2.000 juegos y unos 40 MB de fotos, porque los 500 MB gratuitos de Supabase se comparten con la web de cartas. Si se llega al límite, la web lo avisa al guardar.
 - **Pestañas:** «Todo» y «Sellados». El selector de orden tiene A–Z, Z–A, por fecha (lista seguida) y «Por consola» o «Por género», que separan los juegos en secciones con botones para saltar a cada una. Los precios solo se usan en «Sellados» y se escriben a mano.

@@ -1,6 +1,6 @@
 # Instrucciones para Claude Code
 
-Web de juegos de la misma persona dueña que la web de cartas (`Cami985/tcg`, que tiene la guía completa en `AGENTS.md`); comparte con ella el proyecto de Supabase y las cuentas. Habla siempre en **español**, también en commits y pull requests; la persona dueña no es técnica y suele trabajar desde el móvil. Trabaja en una rama y abre una pull request.
+Web de juegos de la misma persona dueña que la web de cartas (`Cartuka/tcg`, que tiene la guía completa en `AGENTS.md`); comparte con ella el proyecto de Supabase y las cuentas. Habla siempre en **español**, también en commits y pull requests; la persona dueña no es técnica y suele trabajar desde el móvil. Trabaja en una rama y abre una pull request.
 
 ## Equipo de modelos (Claude Code)
 
